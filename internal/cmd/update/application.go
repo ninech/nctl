@@ -237,6 +237,7 @@ func (cmd *applicationCmd) Run(ctx context.Context, client *api.Client) error {
 
 		return nil
 	})
+	upd.postUpdateMessage = "deploy still in progress, check cockpit for the result: https://cockpit.nine.ch"
 
 	return upd.Update(ctx)
 }
