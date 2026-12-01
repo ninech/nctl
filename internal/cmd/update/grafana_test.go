@@ -55,6 +55,18 @@ func TestGrafana(t *testing.T) {
 			update: grafanaCmd{LocalUsers: new(false)},
 			want:   observability.GrafanaParameters{AllowLocalUsers: false},
 		},
+		{
+			name:   "enable service account metrics access",
+			create: observability.GrafanaParameters{HighAvailability: true},
+			update: grafanaCmd{ServiceAccountMetricsAccess: new(true)},
+			want:   observability.GrafanaParameters{HighAvailability: true, ServiceAccountMetricsAccess: true},
+		},
+		{
+			name:   "disable service account metrics access",
+			create: observability.GrafanaParameters{HighAvailability: true, ServiceAccountMetricsAccess: true},
+			update: grafanaCmd{ServiceAccountMetricsAccess: new(false)},
+			want:   observability.GrafanaParameters{HighAvailability: true},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

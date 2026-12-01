@@ -12,8 +12,9 @@ import (
 
 type grafanaCmd struct {
 	ResourceCmd
-	AdminAccess *bool `negatable:"" help:"Give admin permissions in the Grafana instance."`
-	LocalUsers  *bool `negatable:"" help:"Allow local Grafana users to sign in by disabling the automatic redirect to the OAuth sign-in page."`
+	AdminAccess                 *bool `negatable:"" help:"Give admin permissions in the Grafana instance."`
+	LocalUsers                  *bool `negatable:"" help:"Allow local Grafana users to sign in by disabling the automatic redirect to the OAuth sign-in page."`
+	ServiceAccountMetricsAccess *bool `negatable:"" help:"Let local Grafana users and Grafana service account tokens query metrics with the service account used for alerting. Requires high availability."`
 }
 
 func (cmd *grafanaCmd) Run(ctx context.Context, client *api.Client) error {
@@ -41,5 +42,8 @@ func (cmd *grafanaCmd) applyUpdates(grafana *observability.Grafana) {
 	}
 	if cmd.LocalUsers != nil {
 		grafana.Spec.ForProvider.AllowLocalUsers = *cmd.LocalUsers
+	}
+	if cmd.ServiceAccountMetricsAccess != nil {
+		grafana.Spec.ForProvider.ServiceAccountMetricsAccess = *cmd.ServiceAccountMetricsAccess
 	}
 }

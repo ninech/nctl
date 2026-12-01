@@ -14,10 +14,11 @@ import (
 
 type grafanaCmd struct {
 	ResourceCmd
-	Location          meta.LocationName `help:"Where the Grafana instance is created." completion-predictor:"apifield:grafana_location"`
-	HighAvailability  bool              `help:"Run Grafana with multiple replicas so that it stays available during maintenance and node failures. Cannot be changed after creation."`
-	EnableAdminAccess bool              `help:"Give admin permissions in the Grafana instance."`
-	AllowLocalUsers   bool              `help:"Allow local Grafana users to sign in by disabling the automatic redirect to the OAuth sign-in page."`
+	Location                    meta.LocationName `help:"Where the Grafana instance is created." completion-predictor:"apifield:grafana_location"`
+	HighAvailability            bool              `help:"Run Grafana with multiple replicas so that it stays available during maintenance and node failures. Cannot be changed after creation."`
+	EnableAdminAccess           bool              `help:"Give admin permissions in the Grafana instance."`
+	AllowLocalUsers             bool              `help:"Allow local Grafana users to sign in by disabling the automatic redirect to the OAuth sign-in page."`
+	ServiceAccountMetricsAccess bool              `help:"Let local Grafana users and Grafana service account tokens query metrics with the service account used for alerting. Requires high availability."`
 }
 
 func (cmd *grafanaCmd) Run(ctx context.Context, client *api.Client) error {
@@ -57,10 +58,11 @@ func (cmd *grafanaCmd) newGrafana(namespace string) *observability.Grafana {
 		Spec: observability.GrafanaSpec{
 			ResourceSpec: runtimev1.ResourceSpec{},
 			ForProvider: observability.GrafanaParameters{
-				Location:          cmd.Location,
-				HighAvailability:  cmd.HighAvailability,
-				EnableAdminAccess: cmd.EnableAdminAccess,
-				AllowLocalUsers:   cmd.AllowLocalUsers,
+				Location:                    cmd.Location,
+				HighAvailability:            cmd.HighAvailability,
+				EnableAdminAccess:           cmd.EnableAdminAccess,
+				AllowLocalUsers:             cmd.AllowLocalUsers,
+				ServiceAccountMetricsAccess: cmd.ServiceAccountMetricsAccess,
 			},
 		},
 	}
