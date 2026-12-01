@@ -79,6 +79,12 @@ func TestUpdateWithoutChanges(t *testing.T) {
 			wantOutput: "no changes made",
 			probe:      probeFor(&apps.Application{}, application, project),
 		},
+		"application with a flag changing the current state": {
+			args:       []string{"application", application, "--size=mini"},
+			wantOutput: "nctl get releases -a " + application,
+			probe:      probeFor(&apps.Application{}, application, project),
+			wantUpdate: true,
+		},
 		// A flag carrying a default that is passed explicitly with its default
 		// value asks for nothing, which is a no-op and not a usage error.
 		"bucket with a defaulted flag passed as its default value": {

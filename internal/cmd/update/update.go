@@ -62,6 +62,9 @@ type updater struct {
 	forceUpdate bool
 	// credentialsReset, if set, resets the credentials after the update.
 	credentialsReset *CredentialsResetFlags
+	// postUpdateMessage, if set, is printed as an info message after a
+	// successful update.
+	postUpdateMessage string
 }
 
 type updateFunc func(current resource.Managed) error
@@ -117,6 +120,9 @@ func (u *updater) Update(ctx context.Context) error {
 			return err
 		}
 		u.Successf("⬆️", "updated %s %q", u.kind, u.mg.GetName())
+		if u.postUpdateMessage != "" {
+			u.Infof("", "%s", u.postUpdateMessage)
+		}
 	case u.credentialsReset == nil:
 		u.Infof("", "no changes made to %s %q", u.kind, u.mg.GetName())
 	}
