@@ -34,9 +34,7 @@ func (c *Client) watch(ctx context.Context, list runtimeclient.ObjectList, optio
 		if opts.watchFunc != nil {
 			watchFunc = opts.watchFunc
 		}
-		if opts.clientListOptions != nil {
-			clientListOptions = opts.clientListOptions
-		}
+		clientListOptions = append(clientListOptions, opts.clientListOptions...)
 	}
 	// do an initial list call, this is to get immediate output of the current
 	// list if it has any items. After that updates will be streamed in by the

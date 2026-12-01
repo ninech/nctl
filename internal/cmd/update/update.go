@@ -5,11 +5,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"reflect"
 
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	infra "github.com/ninech/apis/infrastructure/v1alpha1"
 	"github.com/ninech/nctl/api"
+	"github.com/ninech/nctl/internal/cli"
 	"github.com/ninech/nctl/internal/format"
 	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/conversion"
@@ -41,7 +43,9 @@ type Cmd struct {
 type ResourceCmd struct {
 	format.Writer `kong:"-"`
 	format.Reader `kong:"-"`
-	Name          string `arg:"" completion-predictor:"client:resource_name" help:"Name of the resource to update."`
+	Name          string            `arg:"" completion-predictor:"client:resource_name" help:"Name of the resource to update."`
+	Labels        map[string]string `name:"label" placeholder:"KEY=VALUE" help:"Label to add or overwrite on the resource. Can be specified multiple times."`
+	RemoveLabels  []string          `name:"remove-label" placeholder:"KEY" help:"Label key to remove from the resource. Can be specified multiple times."`
 }
 
 // BeforeApply initializes Writer and Reader from the bound [format.IOStreams].
@@ -65,6 +69,9 @@ type updater struct {
 	// postUpdateMessage, if set, is printed as an info message after a
 	// successful update.
 	postUpdateMessage string
+
+	labels       map[string]string
+	removeLabels []string
 }
 
 type updateFunc func(current resource.Managed) error
@@ -76,12 +83,14 @@ func (cmd *ResourceCmd) newUpdater(
 	f updateFunc,
 ) *updater {
 	return &updater{
-		Writer:     cmd.Writer,
-		Reader:     cmd.Reader,
-		client:     client,
-		mg:         mg,
-		kind:       kind,
-		updateFunc: f,
+		Writer:       cmd.Writer,
+		Reader:       cmd.Reader,
+		client:       client,
+		mg:           mg,
+		kind:         kind,
+		updateFunc:   f,
+		labels:       cmd.Labels,
+		removeLabels: cmd.RemoveLabels,
 	}
 }
 
@@ -110,10 +119,15 @@ func (u *updater) Update(ctx context.Context) error {
 		return err
 	}
 
+	if err := u.updateLabels(); err != nil {
+		return err
+	}
+
 	changed, err := specChanged(before, u.mg)
 	if err != nil {
 		return err
 	}
+	changed = changed || !maps.Equal(before.GetLabels(), u.mg.GetLabels())
 	switch {
 	case changed || u.forceUpdate:
 		if err := u.client.Update(ctx, u.mg); err != nil {
@@ -130,6 +144,29 @@ func (u *updater) Update(ctx context.Context) error {
 	if u.credentialsReset != nil {
 		return u.credentialsReset.reset(ctx, u)
 	}
+	return nil
+}
+
+// updateLabels applies the label changes requested by the user.
+func (u *updater) updateLabels() error {
+	if len(u.labels) == 0 && len(u.removeLabels) == 0 {
+		return nil
+	}
+
+	if err := cli.ValidateLabels(u.labels); err != nil {
+		return err
+	}
+
+	labels := maps.Clone(u.mg.GetLabels())
+	if labels == nil {
+		labels = map[string]string{}
+	}
+	maps.Copy(labels, u.labels)
+	for _, k := range u.removeLabels {
+		delete(labels, k)
+	}
+	u.mg.SetLabels(labels)
+
 	return nil
 }
 
