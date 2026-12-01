@@ -1,0 +1,79 @@
+package update
+
+import (
+	"bytes"
+	"testing"
+
+	storage "github.com/ninech/apis/storage/v1alpha1"
+	"github.com/ninech/nctl/api"
+	"github.com/ninech/nctl/internal/testutil"
+	"github.com/stretchr/testify/require"
+)
+
+func TestUpdateLabels(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		existing   map[string]string
+		args       []string
+		want       map[string]string
+		wantErr    bool
+		wantOutput string
+	}{
+		"add label": {
+			args:       []string{"--label", "review-app=true"},
+			want:       map[string]string{"review-app": "true"},
+			wantOutput: "updated",
+		},
+		"overwrite and keep others": {
+			existing:   map[string]string{"a": "1", "b": "2"},
+			args:       []string{"--label", "a=3"},
+			want:       map[string]string{"a": "3", "b": "2"},
+			wantOutput: "updated",
+		},
+		"multiple labels": {
+			args:       []string{"--label", "a=1", "--label", "b=2"},
+			want:       map[string]string{"a": "1", "b": "2"},
+			wantOutput: "updated",
+		},
+		"remove label": {
+			existing:   map[string]string{"a": "1", "b": "2"},
+			args:       []string{"--remove-label", "a"},
+			want:       map[string]string{"b": "2"},
+			wantOutput: "updated",
+		},
+		"no change": {
+			existing:   map[string]string{"a": "1"},
+			args:       []string{"--label", "a=1"},
+			want:       map[string]string{"a": "1"},
+			wantOutput: "no changes",
+		},
+		"invalid label": {
+			args:    []string{"--label", "in valid=1"},
+			wantErr: true,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			is := require.New(t)
+
+			apiClient := testutil.SetupClient(t)
+			created := bucketUser("user", apiClient.Project, "nine-es34")
+			created.SetLabels(tc.existing)
+			is.NoError(apiClient.Create(t.Context(), created))
+
+			out := &bytes.Buffer{}
+			err := runUpdate(t, apiClient, out, append([]string{"bucketuser", created.Name}, tc.args...))
+			if tc.wantErr {
+				is.Error(err)
+				return
+			}
+			is.NoError(err)
+			is.Contains(out.String(), tc.wantOutput)
+
+			updated := &storage.BucketUser{}
+			is.NoError(apiClient.Get(t.Context(), api.ObjectName(created), updated))
+			is.Equal(tc.want, updated.GetLabels())
+		})
+	}
+}

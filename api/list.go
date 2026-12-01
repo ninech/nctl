@@ -13,6 +13,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/conversion"
+	"k8s.io/apimachinery/pkg/labels"
 	runtimeclient "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -41,6 +42,13 @@ func MatchName(name string) ListOpt {
 func MatchLabel(k, v string) ListOpt {
 	return func(cmd *ListOpts) {
 		cmd.clientListOptions = append(cmd.clientListOptions, runtimeclient.MatchingLabels{k: v})
+	}
+}
+
+// MatchLabelSelector filters the listed objects by the given label selector.
+func MatchLabelSelector(selector labels.Selector) ListOpt {
+	return func(cmd *ListOpts) {
+		cmd.clientListOptions = append(cmd.clientListOptions, runtimeclient.MatchingLabelsSelector{Selector: selector})
 	}
 }
 
