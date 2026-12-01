@@ -62,6 +62,11 @@ func TestGrafana(t *testing.T) {
 			create: grafanaCmd{HighAvailability: true},
 			want:   observability.GrafanaParameters{HighAvailability: true},
 		},
+		{
+			name:   "service account metrics access",
+			create: grafanaCmd{HighAvailability: true, ServiceAccountMetricsAccess: true},
+			want:   observability.GrafanaParameters{HighAvailability: true, ServiceAccountMetricsAccess: true},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -30,7 +30,7 @@ require (
 	github.com/moby/moby/api v1.56.1
 	github.com/moby/moby/client v0.6.2
 	github.com/moby/term v0.5.2
-	github.com/ninech/apis v0.0.0-20261117130846-62d6efef4c52
+	github.com/ninech/apis v0.0.0-20261201084433-2ff693c41cc4
 	github.com/posener/complete v1.2.3
 	github.com/prometheus/common v0.72.0
 	github.com/stretchr/testify v1.12.1
