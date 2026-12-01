@@ -81,7 +81,7 @@ func TestUpdateWithoutChanges(t *testing.T) {
 		},
 		"application with a flag changing the current state": {
 			args:       []string{"application", application, "--size=mini"},
-			wantOutput: "deploy still in progress",
+			wantOutput: "nctl get releases -a " + application,
 			probe:      probeFor(&apps.Application{}, application, project),
 			wantUpdate: true,
 		},

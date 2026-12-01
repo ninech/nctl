@@ -237,7 +237,10 @@ func (cmd *applicationCmd) Run(ctx context.Context, client *api.Client) error {
 
 		return nil
 	})
-	upd.postUpdateMessage = "deploy still in progress, check cockpit for the result: https://cockpit.nine.ch"
+	upd.postUpdateMessage = fmt.Sprintf(
+		"if this change triggers a new release, it can take a few minutes to roll out. Check its progress with \"nctl get releases -a %s\"",
+		cmd.Name,
+	)
 
 	return upd.Update(ctx)
 }
