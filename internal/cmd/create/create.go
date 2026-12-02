@@ -49,10 +49,10 @@ type Cmd struct {
 // [format.Writer], see [format.Writer.BeforeApply].
 type ResourceCmd struct {
 	format.Writer `kong:"-"`
-	Name          string        `arg:"" help:"Name of the new resource. A random name is generated if omitted." default:""`
-	Wait          bool          `default:"true" help:"Wait until resource is fully created."`
-	WaitTimeout   time.Duration `default:"30m" help:"Duration to wait for resource getting ready. Only relevant if wait is set."`
-	Labels        flag.Labels   `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the resource. Can be specified multiple times. Labels can be used to filter resources with \"get --selector\"."`
+	Name          string         `arg:"" help:"Name of the new resource. A random name is generated if omitted." default:""`
+	Wait          bool           `default:"true" help:"Wait until resource is fully created."`
+	WaitTimeout   time.Duration  `default:"30m" help:"Duration to wait for resource getting ready. Only relevant if wait is set."`
+	Labels        flag.NewLabels `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the resource. Can be specified multiple times. Labels can be used to filter resources with \"get --selector\"."`
 
 	// command is the selected create sub-command,
 	// to suggest the get sub-command retrieving the credentials, see [cli.GetCredentialsCmd].
@@ -73,7 +73,7 @@ type creator struct {
 	mg      resource.Managed
 	kind    string
 	command *kong.Node
-	labels  flag.Labels
+	labels  flag.NewLabels
 }
 
 func (cmd *ResourceCmd) newCreator(client *api.Client, mg resource.Managed, kind string) *creator {
