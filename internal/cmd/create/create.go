@@ -4,7 +4,6 @@ package create
 import (
 	"context"
 	"fmt"
-	"maps"
 	"math/rand"
 	"time"
 
@@ -15,6 +14,7 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/cli"
+	"github.com/ninech/nctl/internal/flag"
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/waiter"
 
@@ -49,10 +49,10 @@ type Cmd struct {
 // [format.Writer], see [format.Writer.BeforeApply].
 type ResourceCmd struct {
 	format.Writer `kong:"-"`
-	Name          string            `arg:"" help:"Name of the new resource. A random name is generated if omitted." default:""`
-	Wait          bool              `default:"true" help:"Wait until resource is fully created."`
-	WaitTimeout   time.Duration     `default:"30m" help:"Duration to wait for resource getting ready. Only relevant if wait is set."`
-	Labels        map[string]string `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the resource. Can be specified multiple times. Labels can be used to filter resources with \"get --selector\"."`
+	Name          string        `arg:"" help:"Name of the new resource. A random name is generated if omitted." default:""`
+	Wait          bool          `default:"true" help:"Wait until resource is fully created."`
+	WaitTimeout   time.Duration `default:"30m" help:"Duration to wait for resource getting ready. Only relevant if wait is set."`
+	Labels        flag.Labels   `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the resource. Can be specified multiple times. Labels can be used to filter resources with \"get --selector\"."`
 
 	// command is the selected create sub-command,
 	// to suggest the get sub-command retrieving the credentials, see [cli.GetCredentialsCmd].
@@ -73,7 +73,7 @@ type creator struct {
 	mg      resource.Managed
 	kind    string
 	command *kong.Node
-	labels  map[string]string
+	labels  flag.Labels
 }
 
 func (cmd *ResourceCmd) newCreator(client *api.Client, mg resource.Managed, kind string) *creator {
@@ -81,17 +81,7 @@ func (cmd *ResourceCmd) newCreator(client *api.Client, mg resource.Managed, kind
 }
 
 func (c *creator) createResource(ctx context.Context) error {
-	if len(c.labels) > 0 {
-		if err := cli.ValidateLabels(c.labels); err != nil {
-			return err
-		}
-		labels := c.mg.GetLabels()
-		if labels == nil {
-			labels = map[string]string{}
-		}
-		maps.Copy(labels, c.labels)
-		c.mg.SetLabels(labels)
-	}
+	c.mg.SetLabels(c.labels.Apply(c.mg.GetLabels()))
 
 	if err := c.client.Create(ctx, c.mg); err != nil {
 		return fmt.Errorf("unable to create %s %q: %w", c.kind, c.mg.GetName(), err)

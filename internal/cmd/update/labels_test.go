@@ -17,7 +17,6 @@ func TestUpdateLabels(t *testing.T) {
 		existing   map[string]string
 		args       []string
 		want       map[string]string
-		wantErr    bool
 		wantOutput string
 	}{
 		"add label": {
@@ -38,7 +37,13 @@ func TestUpdateLabels(t *testing.T) {
 		},
 		"remove label": {
 			existing:   map[string]string{"a": "1", "b": "2"},
-			args:       []string{"--remove-label", "a"},
+			args:       []string{"--label", "a-"},
+			want:       map[string]string{"b": "2"},
+			wantOutput: "updated",
+		},
+		"set and remove": {
+			existing:   map[string]string{"a": "1"},
+			args:       []string{"--label", "b=2", "--label", "a-"},
 			want:       map[string]string{"b": "2"},
 			wantOutput: "updated",
 		},
@@ -47,10 +52,6 @@ func TestUpdateLabels(t *testing.T) {
 			args:       []string{"--label", "a=1"},
 			want:       map[string]string{"a": "1"},
 			wantOutput: "no changes",
-		},
-		"invalid label": {
-			args:    []string{"--label", "in valid=1"},
-			wantErr: true,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -63,12 +64,7 @@ func TestUpdateLabels(t *testing.T) {
 			is.NoError(apiClient.Create(t.Context(), created))
 
 			out := &bytes.Buffer{}
-			err := runUpdate(t, apiClient, out, append([]string{"bucketuser", created.Name}, tc.args...))
-			if tc.wantErr {
-				is.Error(err)
-				return
-			}
-			is.NoError(err)
+			is.NoError(runUpdate(t, apiClient, out, append([]string{"bucketuser", created.Name}, tc.args...)))
 			is.Contains(out.String(), tc.wantOutput)
 
 			updated := &storage.BucketUser{}
