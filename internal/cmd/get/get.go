@@ -159,8 +159,11 @@ func (out *output) writeTabRow(project string, row ...string) {
 }
 
 func (out *output) notFound(kind, project string) error {
-	if out.Format == jsonOut || out.Format == yamlOut {
+	switch out.Format {
+	case jsonOut:
 		out.Printf("[]")
+		return nil
+	case yamlOut:
 		return nil
 	}
 
