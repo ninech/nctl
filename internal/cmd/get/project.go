@@ -16,7 +16,7 @@ type projectCmd struct {
 }
 
 func (proj *projectCmd) Run(ctx context.Context, client *api.Client, get *Cmd) error {
-	projectList, err := client.Projects(ctx, proj.Name)
+	projectList, err := client.Projects(ctx, proj.Name, get.selectorListOptions()...)
 	if err != nil {
 		return err
 	}

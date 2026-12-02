@@ -105,3 +105,13 @@ func TestSelector(t *testing.T) {
 		})
 	}
 }
+
+func TestSelectorZeroValue(t *testing.T) {
+	t.Parallel()
+	is := require.New(t)
+
+	var s Selector
+	is.True(s.Empty())
+	is.Equal("", s.String())
+	is.True(s.Matches(labels.Set{"a": "1"}))
+}
