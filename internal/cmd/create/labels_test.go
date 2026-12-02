@@ -16,34 +16,14 @@ func TestCreateWithLabels(t *testing.T) {
 	apiClient := testutil.SetupClient(t)
 
 	cmd := bucketUserCmd{
-		ResourceCmd: ResourceCmd{
-			Name:   "labelled",
-			Labels: map[string]string{"review-app": "true", "example.com/pr": "123"},
-		},
-		Location: "nine-es34",
+		ResourceCmd: ResourceCmd{Name: "labelled"},
+		Location:    "nine-es34",
 	}
+	is.NoError(cmd.Labels.UnmarshalText([]byte("review-app=true")))
+	is.NoError(cmd.Labels.UnmarshalText([]byte("example.com/pr=123")))
 	is.NoError(cmd.Run(t.Context(), apiClient))
 
 	created := &storage.BucketUser{}
 	is.NoError(apiClient.Get(t.Context(), api.NamespacedName(cmd.Name, apiClient.Project), created))
 	is.Equal(map[string]string{"review-app": "true", "example.com/pr": "123"}, created.GetLabels())
-}
-
-func TestCreateWithInvalidLabels(t *testing.T) {
-	t.Parallel()
-
-	apiClient := testutil.SetupClient(t)
-
-	for name, labels := range map[string]map[string]string{
-		"invalid key":   {"no spaces allowed": "x"},
-		"invalid value": {"key": "no spaces allowed"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			cmd := bucketUserCmd{
-				ResourceCmd: ResourceCmd{Name: "invalid-labels", Labels: labels},
-				Location:    "nine-es34",
-			}
-			require.Error(t, cmd.Run(t.Context(), apiClient))
-		})
-	}
 }

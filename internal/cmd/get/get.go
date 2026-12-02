@@ -13,9 +13,9 @@ import (
 	"github.com/liggitt/tabwriter"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/cli"
+	"github.com/ninech/nctl/internal/flag"
 	"github.com/ninech/nctl/internal/format"
 
-	"k8s.io/apimachinery/pkg/labels"
 	runtimeclient "sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/yaml"
 )
@@ -46,11 +46,11 @@ type Cmd struct {
 
 type output struct {
 	format.Writer `kong:"-"`
-	Format        outputFormat `help:"Configures list output. ${enum}" name:"output" short:"o" enum:"full,no-header,contexts,yaml,stats,json" default:"full"`
-	AllProjects   bool         `help:"apply the get over all projects." short:"A" xor:"watch"`
-	AllNamespaces bool         `help:"apply the get over all namespaces." hidden:"" xor:"watch"`
-	Watch         bool         `help:"Watch resource(s) for changes and print the updated resource." short:"w" xor:"watch"`
-	Selector      string       `help:"Label selector to filter on, supports '=', '==', '!=', 'in', 'notin' and 'exists' (e.g. -l key1=value1,key2=value2)." short:"l" placeholder:"SELECTOR"`
+	Format        outputFormat  `help:"Configures list output. ${enum}" name:"output" short:"o" enum:"full,no-header,contexts,yaml,stats,json" default:"full"`
+	AllProjects   bool          `help:"apply the get over all projects." short:"A" xor:"watch"`
+	AllNamespaces bool          `help:"apply the get over all namespaces." hidden:"" xor:"watch"`
+	Watch         bool          `help:"Watch resource(s) for changes and print the updated resource." short:"w" xor:"watch"`
+	Selector      flag.Selector `help:"Label selector to filter on, supports '=', '==', '!=', 'in', 'notin' and 'exists' (e.g. -l key1=value1,key2=value2)." short:"l" placeholder:"SELECTOR"`
 	tabWriter     *tabwriter.Writer
 }
 
@@ -112,13 +112,8 @@ func (cmd *Cmd) listPrint(ctx context.Context, client *api.Client, lp listPrinte
 	if cmd.AllNamespaces {
 		opts = append(opts, api.AllNamespaces())
 	}
-	if cmd.Selector != "" {
-		selector, err := labels.Parse(cmd.Selector)
-		if err != nil {
-			return cli.ErrorWithContext(fmt.Errorf("invalid label selector %q: %w", cmd.Selector, err)).
-				WithExitCode(cli.ExitUsageError)
-		}
-		opts = append(opts, api.MatchLabelSelector(selector))
+	if cmd.Selector.Selector != nil {
+		opts = append(opts, api.MatchLabelSelector(cmd.Selector.Selector))
 	}
 	if cmd.Watch {
 		opts = append(opts, api.Watch(func(list runtimeclient.ObjectList) error {

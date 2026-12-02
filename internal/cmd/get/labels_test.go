@@ -50,10 +50,6 @@ func TestGetWithSelector(t *testing.T) {
 			selector: "review-app=false",
 			wantErr:  true,
 		},
-		"invalid selector": {
-			selector: "review-app===",
-			wantErr:  true,
-		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -65,7 +61,7 @@ func TestGetWithSelector(t *testing.T) {
 			)
 			buf := &bytes.Buffer{}
 			cmd := NewTestCmd(t, buf, noHeader)
-			cmd.Selector = tc.selector
+			is.NoError(cmd.Selector.UnmarshalText([]byte(tc.selector)))
 
 			err := (&bucketUserCmd{}).Run(t.Context(), apiClient, cmd)
 			if tc.wantErr {
