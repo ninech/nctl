@@ -112,7 +112,7 @@ func (cmd *Cmd) listPrint(ctx context.Context, client *api.Client, lp listPrinte
 	if cmd.AllNamespaces {
 		opts = append(opts, api.AllNamespaces())
 	}
-	if cmd.Selector.Selector != nil {
+	if !cmd.Selector.Empty() {
 		opts = append(opts, api.MatchLabelSelector(cmd.Selector.Selector))
 	}
 	if cmd.Watch {
@@ -128,6 +128,15 @@ func (cmd *Cmd) listPrint(ctx context.Context, client *api.Client, lp listPrinte
 		return nil
 	}
 	return lp.print(ctx, client, list, &cmd.output)
+}
+
+// selectorListOptions returns the client list options for the label selector
+// given by the user, for commands which list without [Cmd.listPrint].
+func (out *output) selectorListOptions() []runtimeclient.ListOption {
+	if out.Selector.Empty() {
+		return nil
+	}
+	return []runtimeclient.ListOption{api.LabelSelector{Selector: out.Selector.Selector}}
 }
 
 // writeHeader writes the header row, prepending the always shown project

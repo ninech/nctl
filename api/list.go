@@ -46,10 +46,31 @@ func MatchLabel(k, v string) ListOpt {
 }
 
 // MatchLabelSelector filters the listed objects by the given label selector.
+// It is combined with other label filters, e.g. [MatchLabel].
 func MatchLabelSelector(selector labels.Selector) ListOpt {
 	return func(cmd *ListOpts) {
-		cmd.clientListOptions = append(cmd.clientListOptions, runtimeclient.MatchingLabelsSelector{Selector: selector})
+		cmd.clientListOptions = append(cmd.clientListOptions, LabelSelector{Selector: selector})
 	}
+}
+
+// LabelSelector is a [runtimeclient.ListOption] which, unlike
+// [runtimeclient.MatchingLabelsSelector], does not replace an already set
+// label selector but requires both to match.
+type LabelSelector struct {
+	labels.Selector
+}
+
+// ApplyToList implements [runtimeclient.ListOption].
+func (s LabelSelector) ApplyToList(opts *runtimeclient.ListOptions) {
+	if s.Selector == nil {
+		return
+	}
+	if opts.LabelSelector == nil {
+		opts.LabelSelector = s.Selector
+		return
+	}
+	reqs, _ := s.Requirements()
+	opts.LabelSelector = opts.LabelSelector.Add(reqs...)
 }
 
 func AllProjects() ListOpt {
@@ -241,7 +262,7 @@ func (c *Client) ListObjects(ctx context.Context, list runtimeclient.ObjectList,
 
 // Projects returns either all existing Projects or only the specific project
 // identified by the "onlyName" parameter
-func (c *Client) Projects(ctx context.Context, onlyName string) ([]management.Project, error) {
+func (c *Client) Projects(ctx context.Context, onlyName string, listOpts ...runtimeclient.ListOption) ([]management.Project, error) {
 	org, err := c.Organization()
 	if err != nil {
 		return nil, err
@@ -254,6 +275,7 @@ func (c *Client) Projects(ctx context.Context, onlyName string) ([]management.Pr
 			map[string]string{"metadata.name": onlyName},
 		))
 	}
+	opts = append(opts, listOpts...)
 
 	projectList := &management.ProjectList{}
 	if err := c.List(

@@ -39,7 +39,7 @@ func (cmd *allCmd) Run(ctx context.Context, client *api.Client, get *Cmd) error 
 		projects = projectNames(projectList)
 	}
 
-	items, warnings, err := cmd.getProjectContent(ctx, client, projects)
+	items, warnings, err := cmd.getProjectContent(ctx, client, projects, get.selectorListOptions()...)
 	if err != nil {
 		return err
 	}
@@ -81,6 +81,7 @@ func (cmd *allCmd) getProjectContent(
 	ctx context.Context,
 	client *api.Client,
 	projNames []string,
+	listOpts ...runtimeclient.ListOption,
 ) ([]*unstructured.Unstructured, []string, error) {
 	var warnings []string
 	var result []*unstructured.Unstructured
@@ -95,7 +96,8 @@ func (cmd *allCmd) getProjectContent(
 			// if we get any errors during the listing of certain
 			// types we handle them as warnings to be able to
 			// return as many resources as we can
-			if err := client.List(ctx, u, runtimeclient.InNamespace(project)); err != nil {
+			opts := append([]runtimeclient.ListOption{runtimeclient.InNamespace(project)}, listOpts...)
+			if err := client.List(ctx, u, opts...); err != nil {
 				if !kerrors.IsForbidden(err) {
 					warnings = append(warnings, err.Error())
 				}
