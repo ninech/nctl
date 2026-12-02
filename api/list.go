@@ -69,7 +69,13 @@ func (s MatchingLabelsSelector) ApplyToList(opts *runtimeclient.ListOptions) {
 		opts.LabelSelector = s.Selector
 		return
 	}
-	reqs, _ := s.Requirements()
+	reqs, selectable := s.Requirements()
+	if !selectable {
+		// e.g. labels.Nothing(), which has no requirements to add but must
+		// still match nothing when combined.
+		opts.LabelSelector = s.Selector
+		return
+	}
 	opts.LabelSelector = opts.LabelSelector.Add(reqs...)
 }
 

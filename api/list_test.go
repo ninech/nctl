@@ -29,6 +29,17 @@ func TestLabelSelectorCombines(t *testing.T) {
 	}
 }
 
+func TestLabelSelectorNothing(t *testing.T) {
+	t.Parallel()
+
+	listOpts := &runtimeclient.ListOptions{}
+	listOpts.ApplyOptions([]runtimeclient.ListOption{
+		runtimeclient.MatchingLabels{"app": "foo"},
+		MatchingLabelsSelector{Selector: labels.Nothing()},
+	})
+	require.False(t, listOpts.LabelSelector.Matches(labels.Set{"app": "foo"}))
+}
+
 func TestLabelSelectorNil(t *testing.T) {
 	t.Parallel()
 

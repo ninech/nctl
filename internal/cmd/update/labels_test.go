@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"testing"
 
+	"github.com/alecthomas/kong"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
+	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
@@ -70,6 +72,23 @@ func TestUpdateLabels(t *testing.T) {
 			updated := &storage.BucketUser{}
 			is.NoError(apiClient.Get(t.Context(), api.ObjectName(created), updated))
 			is.Equal(tc.want, updated.GetLabels())
+		})
+	}
+}
+
+// TestUpdateInvalidLabelFlag ensures kong rejects an invalid --label before
+// anything is updated.
+func TestUpdateInvalidLabelFlag(t *testing.T) {
+	t.Parallel()
+
+	for _, arg := range []string{"in valid=1", "a=in valid", "in valid-", "novalue"} {
+		t.Run(arg, func(t *testing.T) {
+			t.Parallel()
+
+			var cmd struct{ ResourceCmd }
+			_, err := kong.Must(&cmd, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).
+				Parse([]string{"name", "--label", arg})
+			require.Error(t, err)
 		})
 	}
 }

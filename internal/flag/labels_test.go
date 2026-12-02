@@ -115,3 +115,14 @@ func TestSelectorZeroValue(t *testing.T) {
 	is.Equal("", s.String())
 	is.True(s.Matches(labels.Set{"a": "1"}))
 }
+
+func TestNewLabels(t *testing.T) {
+	t.Parallel()
+	is := require.New(t)
+
+	var l NewLabels
+	is.NoError(l.UnmarshalText([]byte("a=1")))
+	is.Error(l.UnmarshalText([]byte("b-")))
+	is.Error(l.UnmarshalText([]byte("in valid=1")))
+	is.Equal(map[string]string{"a": "1"}, l.Apply(nil))
+}
