@@ -49,19 +49,19 @@ func MatchLabel(k, v string) ListOpt {
 // It is combined with other label filters, e.g. [MatchLabel].
 func MatchLabelSelector(selector labels.Selector) ListOpt {
 	return func(cmd *ListOpts) {
-		cmd.clientListOptions = append(cmd.clientListOptions, LabelSelector{Selector: selector})
+		cmd.clientListOptions = append(cmd.clientListOptions, MatchingLabelsSelector{Selector: selector})
 	}
 }
 
-// LabelSelector is a [runtimeclient.ListOption] which, unlike
+// MatchingLabelsSelector is a [runtimeclient.ListOption] which, unlike
 // [runtimeclient.MatchingLabelsSelector], does not replace an already set
 // label selector but requires both to match.
-type LabelSelector struct {
+type MatchingLabelsSelector struct {
 	labels.Selector
 }
 
 // ApplyToList implements [runtimeclient.ListOption].
-func (s LabelSelector) ApplyToList(opts *runtimeclient.ListOptions) {
+func (s MatchingLabelsSelector) ApplyToList(opts *runtimeclient.ListOptions) {
 	if s.Selector == nil {
 		return
 	}

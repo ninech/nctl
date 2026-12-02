@@ -136,7 +136,7 @@ func (out *output) selectorListOptions() []runtimeclient.ListOption {
 	if out.Selector.Empty() {
 		return nil
 	}
-	return []runtimeclient.ListOption{api.LabelSelector{Selector: out.Selector.Selector}}
+	return []runtimeclient.ListOption{api.MatchingLabelsSelector{Selector: out.Selector.Selector}}
 }
 
 // writeHeader writes the header row, prepending the always shown project

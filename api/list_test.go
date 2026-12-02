@@ -16,8 +16,8 @@ func TestLabelSelectorCombines(t *testing.T) {
 	is.NoError(err)
 
 	for name, opts := range map[string][]runtimeclient.ListOption{
-		"selector last":  {runtimeclient.MatchingLabels{"app": "foo"}, LabelSelector{Selector: sel}},
-		"selector first": {LabelSelector{Selector: sel}, runtimeclient.MatchingLabels{"app": "foo"}},
+		"selector last":  {runtimeclient.MatchingLabels{"app": "foo"}, MatchingLabelsSelector{Selector: sel}},
+		"selector first": {MatchingLabelsSelector{Selector: sel}, runtimeclient.MatchingLabels{"app": "foo"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			listOpts := &runtimeclient.ListOptions{}
@@ -33,6 +33,6 @@ func TestLabelSelectorNil(t *testing.T) {
 	t.Parallel()
 
 	listOpts := &runtimeclient.ListOptions{}
-	listOpts.ApplyOptions([]runtimeclient.ListOption{LabelSelector{}})
+	listOpts.ApplyOptions([]runtimeclient.ListOption{MatchingLabelsSelector{}})
 	require.Nil(t, listOpts.LabelSelector)
 }
