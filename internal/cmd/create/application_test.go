@@ -3,6 +3,8 @@ package create
 import (
 	"bytes"
 	"context"
+	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -895,6 +897,95 @@ func TestApplicationBuildFail(t *testing.T) {
 	for err := range errors {
 		t.Fatal(err)
 	}
+
+	is.Contains(buf.String(), logString)
+	is.Equal(testutil.CountLines(buf.String()), errorLogLines)
+}
+
+// TestApplicationBuildTimeout covers a build that never reaches a terminal
+// status before the wait times out: it must still print logs, the same as an
+// outright build failure, instead of the bare timeout message it used to get.
+func TestApplicationBuildTimeout(t *testing.T) {
+	t.Parallel()
+
+	is := require.New(t)
+	cmd := applicationCmd{
+		Wait:                true,
+		WaitTimeout:         300 * time.Millisecond,
+		Name:                "some-name",
+		SkipRepoAccessCheck: true,
+	}
+	project := testutil.DefaultProject
+
+	build := &apps.Build{
+		Name:      "any-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
+		},
+	}
+
+	client := testutil.SetupClient(t, testutil.WithObjects(build))
+
+	var buf bytes.Buffer
+	out, err := output.NewLogOutput(&buf, log.Mode("default"), &output.LogOutputOptions{
+		NoLabels: true, ColoredOutput: false, Timezone: time.Local,
+	})
+	is.NoError(err)
+
+	// fill our logs so we have more than errorLogLines
+	logString := "still building"
+	buildLog := []string{}
+	for range errorLogLines + 30 {
+		buildLog = append(buildLog, logString)
+	}
+	client.Log = &log.Client{Client: log.NewFake(t, time.Now(), buildLog...), StdOut: out}
+
+	ctx := t.Context()
+
+	// the build is repeatedly touched, but never reaches a terminal status,
+	// so the wait for it to start has to time out while a build is known.
+	ticker := time.NewTicker(20 * time.Millisecond)
+	done := make(chan bool)
+	errCh := make(chan error, 1)
+
+	go func() {
+		for {
+			select {
+			case <-done:
+				close(errCh)
+				return
+			case <-ticker.C:
+				app := &apps.Application{
+					Name:      cmd.Name,
+					Namespace: project}
+				if err := setResourceCondition(ctx, client, app, runtimev1.ReconcileSuccess()); err != nil {
+					errCh <- err
+				}
+
+				if err := client.Get(ctx, api.ObjectName(build), build); err != nil {
+					errCh <- err
+				}
+				build.Status.AtProvider.Stack = fmt.Sprintf("touch-%d", time.Now().UnixNano())
+				if err := client.Update(ctx, build); err != nil {
+					errCh <- err
+				}
+			}
+		}
+	}()
+
+	runErr := cmd.Run(ctx, client)
+	ticker.Stop()
+	done <- true
+	for e := range errCh {
+		t.Fatal(e)
+	}
+
+	is.Error(runErr)
+	buildErr, ok := errors.AsType[buildError](runErr)
+	is.True(ok, "expected a buildError, got %T: %v", runErr, runErr)
+	is.True(buildErr.timedOut)
+	is.Equal(build.Name, buildErr.Build().Name)
 
 	is.Contains(buf.String(), logString)
 	is.Equal(testutil.CountLines(buf.String()), errorLogLines)
