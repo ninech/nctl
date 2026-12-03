@@ -241,7 +241,6 @@ func TestRunWarnsOfClientSecretInKubeconfig(t *testing.T) {
 func TestGetCredentialsCmd(t *testing.T) {
 	t.Parallel()
 
-	root := newTestParser(t).Model.Node
 	for _, verb := range []string{"create", "update"} {
 		for kind, flag := range map[string]string{
 			"mysql":            "--print-connection-string",
@@ -256,6 +255,8 @@ func TestGetCredentialsCmd(t *testing.T) {
 			t.Run(verb+" "+kind, func(t *testing.T) {
 				t.Parallel()
 				is := require.New(t)
+				// own model per subtest: AllFlags mutates Flag.Active.
+				root := newTestParser(t).Model.Node
 
 				get, ok := cli.GetCredentialsCmd(childNode(t, root, verb, kind), "test", "project")
 				if flag == "" {
