@@ -10,26 +10,21 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestAPIServiceAccount(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := apiServiceAccountCmd{
-		ResourceCmd: ResourceCmd{
-			Writer: format.NewWriter(out, out),
-			Name:   "test",
-			Force:  true,
-			Wait:   false,
-		},
+		Writer: format.NewWriter(out, out),
+		Name:   "test",
+		Force:  true,
+		Wait:   false,
 	}
 
 	asa := &iam.APIServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: testutil.DefaultProject,
-		},
+		Name:      "test",
+		Namespace: testutil.DefaultProject,
 	}
 	apiClient := testutil.SetupClient(t, testutil.WithObjects(asa))
 

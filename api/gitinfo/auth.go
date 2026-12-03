@@ -5,7 +5,6 @@ import (
 
 	apps "github.com/ninech/apis/apps/v1alpha1"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 const (
@@ -33,10 +32,8 @@ func (a Auth) HasBasicAuth() bool {
 // a key for Get/Delete operations or as a base for populating credentials.
 func NewAuthSecret(app *apps.Application) *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      AuthSecretName(app),
-			Namespace: app.Namespace,
-		},
+		Name:      AuthSecretName(app),
+		Namespace: app.Namespace,
 	}
 }
 

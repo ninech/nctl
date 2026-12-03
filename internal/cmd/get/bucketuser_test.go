@@ -8,7 +8,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/internal/testutil"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -156,10 +155,8 @@ func TestBucketUser(t *testing.T) {
 
 func bucketUser(name, project string, location meta.LocationName) *storage.BucketUser {
 	return &storage.BucketUser{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: storage.BucketUserSpec{
 			ForProvider: storage.BucketUserParameters{
 				Location: meta.LocationName(location),

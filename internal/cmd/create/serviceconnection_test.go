@@ -104,38 +104,34 @@ func TestServiceConnection(t *testing.T) {
 			create: serviceConnectionCmd{
 				KubernetesClusterOptions: serviceconnection.KubernetesClusterOptions{
 					PodSelector: &flag.LabelSelector{
-						LabelSelector: metav1.LabelSelector{
-							MatchLabels: map[string]string{
-								"key1": "value1",
+						MatchLabels: map[string]string{
+							"key1": "value1",
+						},
+						MatchExpressions: []metav1.LabelSelectorRequirement{
+							{
+								Key:      "key2",
+								Operator: "In",
+								Values:   []string{"value1", "value2"},
 							},
-							MatchExpressions: []metav1.LabelSelectorRequirement{
-								{
-									Key:      "key2",
-									Operator: "In",
-									Values:   []string{"value1", "value2"},
-								},
-								{
-									Key:      "key3",
-									Operator: "Exists",
-								},
+							{
+								Key:      "key3",
+								Operator: "Exists",
 							},
 						},
 					},
 					NamespaceSelector: &flag.LabelSelector{
-						LabelSelector: metav1.LabelSelector{
-							MatchLabels: map[string]string{
-								"key4": "value4",
+						MatchLabels: map[string]string{
+							"key4": "value4",
+						},
+						MatchExpressions: []metav1.LabelSelectorRequirement{
+							{
+								Key:      "key5",
+								Operator: "In",
+								Values:   []string{"value3", "value4"},
 							},
-							MatchExpressions: []metav1.LabelSelectorRequirement{
-								{
-									Key:      "key5",
-									Operator: "In",
-									Values:   []string{"value3", "value4"},
-								},
-								{
-									Key:      "key6",
-									Operator: "Exists",
-								},
+							{
+								Key:      "key6",
+								Operator: "Exists",
 							},
 						},
 					},
@@ -253,7 +249,7 @@ func TestServiceConnection(t *testing.T) {
 				t.Errorf("serviceConnectionCmd.Run() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			created := &networking.ServiceConnection{ObjectMeta: metav1.ObjectMeta{Name: tt.create.Name, Namespace: apiClient.Project}}
+			created := &networking.ServiceConnection{Name: tt.create.Name, Namespace: apiClient.Project}
 			if err := apiClient.Get(t.Context(), api.ObjectName(created), created); (err != nil) != tt.wantErr {
 				t.Fatalf("expected serviceconnection to exist, got: %s", err)
 			}
@@ -276,7 +272,7 @@ func TestTypedReference_UnmarshalText(t *testing.T) {
 		wantErr bool
 	}{
 		{"none", "", meta.TypedReference{}, true},
-		{"kvs", "keyvaluestore/prod", meta.TypedReference{Reference: meta.Reference{Name: "prod"}, GroupKind: metav1.GroupKind{Group: storage.Group, Kind: storage.KeyValueStoreKind}}, false},
+		{"kvs", "keyvaluestore/prod", meta.TypedReference{Name: "prod", Group: storage.Group, Kind: storage.KeyValueStoreKind}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

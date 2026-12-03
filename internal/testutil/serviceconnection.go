@@ -10,10 +10,8 @@ import (
 
 func ServiceConnection(name, project string) *networking.ServiceConnection {
 	return &networking.ServiceConnection{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: networking.ServiceConnectionSpec{
 			ForProvider: networking.ServiceConnectionParameters{
 				Source: networking.Source{

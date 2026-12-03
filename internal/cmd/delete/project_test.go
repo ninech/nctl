@@ -42,12 +42,10 @@ func TestProject(t *testing.T) {
 			t.Parallel()
 			out := &bytes.Buffer{}
 			cmd := projectCmd{
-				ResourceCmd: ResourceCmd{
-					Writer: format.NewWriter(out, out),
-					Force:  true,
-					Wait:   false,
-					Name:   testCase.name,
-				},
+				Writer: format.NewWriter(out, out),
+				Force:  true,
+				Wait:   false,
+				Name:   testCase.name,
 			}
 
 			apiClient := testutil.SetupClient(t,
@@ -96,11 +94,9 @@ func TestProjectsConfigErrors(t *testing.T) {
 	ctx := t.Context()
 	apiClient := testutil.SetupClient(t)
 	cmd := projectCmd{
-		ResourceCmd: ResourceCmd{
-			Force: true,
-			Wait:  false,
-			Name:  "test",
-		},
+		Force: true,
+		Wait:  false,
+		Name:  "test",
 	}
 	// there is no kubeconfig so we expect to fail
 	if err := cmd.Run(ctx, apiClient); err == nil {

@@ -47,22 +47,16 @@ func (cmd *configCmd) newProjectConfig(namespace string) *apps.ProjectConfig {
 	var deployJob *apps.DeployJob
 	if len(cmd.DeployJob.Command) != 0 && len(cmd.DeployJob.Name) != 0 {
 		deployJob = &apps.DeployJob{
-			Job: apps.Job{
-				Name:    cmd.DeployJob.Name,
-				Command: cmd.DeployJob.Command,
-			},
-			FiniteJob: apps.FiniteJob{
-				Retries: new(cmd.DeployJob.Retries),
-				Timeout: &metav1.Duration{Duration: cmd.DeployJob.Timeout},
-			},
+			Name:    cmd.DeployJob.Name,
+			Command: cmd.DeployJob.Command,
+			Retries: new(cmd.DeployJob.Retries),
+			Timeout: &metav1.Duration{Duration: cmd.DeployJob.Timeout},
 		}
 	}
 
 	return &apps.ProjectConfig{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      namespace,
-			Namespace: namespace,
-		},
+		Name:      namespace,
+		Namespace: namespace,
 		Spec: apps.ProjectConfigSpec{
 			ForProvider: apps.ProjectConfigParameters{
 				Config: apps.Config{

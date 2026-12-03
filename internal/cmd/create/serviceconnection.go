@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -112,10 +111,8 @@ func (cmd *serviceConnectionCmd) newServiceConnection(namespace string) (*networ
 	cmd.Destination.Namespace = namespace
 
 	sc := &networking.ServiceConnection{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: networking.ServiceConnectionSpec{
 			ForProvider: networking.ServiceConnectionParameters{
 				Source: networking.Source{

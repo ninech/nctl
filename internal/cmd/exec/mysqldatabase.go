@@ -7,7 +7,6 @@ import (
 
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type mysqlDatabaseCmd struct {
@@ -28,10 +27,8 @@ func (cmd mysqlDatabaseCmd) Help() string {
 // Run connects to the named MySQLDatabase resource.
 func (cmd *mysqlDatabaseCmd) Run(ctx context.Context, client *api.Client) error {
 	db := &storage.MySQLDatabase{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 	if err := client.Get(ctx, client.Name(cmd.Name), db); err != nil {
 		return fmt.Errorf("getting mysqldatabase %q: %w", cmd.Name, err)

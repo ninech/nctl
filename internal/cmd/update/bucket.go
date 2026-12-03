@@ -9,7 +9,6 @@ import (
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/bucket"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type bucketCmd struct {
@@ -31,10 +30,8 @@ type bucketCmd struct {
 
 func (cmd *bucketCmd) Run(ctx context.Context, client *api.Client) error {
 	b := &storage.Bucket{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	upd := cmd.newUpdater(client, b, storage.BucketKind, func(current resource.Managed) error {

@@ -15,7 +15,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/api/resource"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestCloudVM(t *testing.T) {
@@ -72,7 +71,7 @@ func TestCloudVM(t *testing.T) {
 				t.Errorf("cloudVMCmd.Run() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			created := &infrastructure.CloudVirtualMachine{ObjectMeta: metav1.ObjectMeta{Name: tt.create.Name, Namespace: apiClient.Project}}
+			created := &infrastructure.CloudVirtualMachine{Name: tt.create.Name, Namespace: apiClient.Project}
 			if err := apiClient.Get(t.Context(), api.ObjectName(created), created); (err != nil) != tt.wantErr {
 				t.Fatalf("expected cloudVM to exist, got: %s", err)
 			}

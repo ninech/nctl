@@ -6,7 +6,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestClient_ConnectionSecretData(t *testing.T) {
@@ -17,11 +16,9 @@ func TestClient_ConnectionSecretData(t *testing.T) {
 	postgres := testutil.Postgres("pg", project, "nine-es34")
 	data := map[string][]byte{"user": []byte("secret")}
 	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      postgres.GetWriteConnectionSecretToReference().Name,
-			Namespace: postgres.GetWriteConnectionSecretToReference().Namespace,
-		},
-		Data: data,
+		Name:      postgres.GetWriteConnectionSecretToReference().Name,
+		Namespace: postgres.GetWriteConnectionSecretToReference().Namespace,
+		Data:      data,
 	}
 
 	client := testutil.SetupClient(

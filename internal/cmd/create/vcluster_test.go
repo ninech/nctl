@@ -12,11 +12,9 @@ func TestVCluster(t *testing.T) {
 	t.Parallel()
 
 	cmd := vclusterCmd{
-		ResourceCmd: ResourceCmd{
-			Name:        "falcon",
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Name:        "falcon",
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	cluster := cmd.newCluster(testutil.DefaultProject)

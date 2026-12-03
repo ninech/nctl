@@ -16,13 +16,11 @@ func TestGrafana(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := grafanaCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	grafana := testutil.Grafana("test", testutil.DefaultProject)

@@ -7,7 +7,6 @@ import (
 	iam "github.com/ninech/apis/iam/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type apiServiceAccountCmd struct {
@@ -37,10 +36,8 @@ func (cmd *apiServiceAccountCmd) Run(ctx context.Context, client *api.Client) er
 func (cmd *apiServiceAccountCmd) newAPIServiceAccount(project string) *iam.APIServiceAccount {
 	name := getName(cmd.Name)
 	return &iam.APIServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: iam.APIServiceAccountSpec{
 			ForProvider: iam.APIServiceAccountParameters{
 				OrganizationAccess: cmd.OrganizationAccess,

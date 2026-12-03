@@ -9,7 +9,6 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/bucket"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 )
 
@@ -64,10 +63,8 @@ func baseBucketParameters() storage.BucketParameters {
 
 func (cmd *bucketCmd) newBucket(project string) (*storage.Bucket, error) {
 	b := &storage.Bucket{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      getName(cmd.Name),
-			Namespace: project,
-		},
+		Name:      getName(cmd.Name),
+		Namespace: project,
 		Spec: storage.BucketSpec{
 			ForProvider: baseBucketParameters(),
 		},

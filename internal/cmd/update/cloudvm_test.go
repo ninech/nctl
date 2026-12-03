@@ -14,7 +14,6 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 // Valid ed25519 public keys used across the tests of this package.
@@ -84,7 +83,7 @@ func TestCloudVM(t *testing.T) {
 				t.Fatalf("expected cloudvm to exist, got: %s", err)
 			}
 
-			updated := &infrastructure.CloudVirtualMachine{ObjectMeta: metav1.ObjectMeta{Name: created.Name, Namespace: created.Namespace}}
+			updated := &infrastructure.CloudVirtualMachine{Name: created.Name, Namespace: created.Namespace}
 			if err := tt.update.Run(t.Context(), apiClient); err != nil {
 				t.Errorf("cloudVMCmd.Run() error = %v", err)
 			}

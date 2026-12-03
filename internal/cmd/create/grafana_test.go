@@ -12,7 +12,6 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 )
@@ -87,7 +86,7 @@ func TestGrafana(t *testing.T) {
 				t.Errorf("grafanaCmd.Run() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			created := &observability.Grafana{ObjectMeta: metav1.ObjectMeta{Name: tt.create.Name, Namespace: apiClient.Project}}
+			created := &observability.Grafana{Name: tt.create.Name, Namespace: apiClient.Project}
 			if err := apiClient.Get(t.Context(), api.ObjectName(created), created); (err != nil) != tt.wantErr {
 				t.Fatalf("expected grafana to exist, got: %s", err)
 			}

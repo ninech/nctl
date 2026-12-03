@@ -57,8 +57,8 @@ func TestOpenSearch(t *testing.T) {
 		{
 			name: "bucket-users-set",
 			update: openSearchCmd{BucketUsers: &[]flag.LocalReference{
-				{LocalReference: meta.LocalReference{Name: "user1"}},
-				{LocalReference: meta.LocalReference{Name: "user2"}},
+				{Name: "user1"},
+				{Name: "user2"},
 			}},
 			want: storage.OpenSearchParameters{
 				BucketUsers: []meta.LocalReference{{Name: "user1"}, {Name: "user2"}},

@@ -16,7 +16,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -393,42 +392,30 @@ func projectScopedAccess(project string) interceptor.Funcs {
 
 func testApplication(name, project string) *apps.Application {
 	return &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       apps.ApplicationKind,
-			APIVersion: apps.SchemeGroupVersion.String(),
-		},
-		Spec: apps.ApplicationSpec{},
+		Name:       name,
+		Namespace:  project,
+		Kind:       apps.ApplicationKind,
+		APIVersion: apps.SchemeGroupVersion.String(),
+		Spec:       apps.ApplicationSpec{},
 	}
 }
 
 func testRelease(name, project string) *apps.Release {
 	return &apps.Release{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       apps.ReleaseKind,
-			APIVersion: apps.SchemeGroupVersion.String(),
-		},
-		Spec: apps.ReleaseSpec{},
+		Name:       name,
+		Namespace:  project,
+		Kind:       apps.ReleaseKind,
+		APIVersion: apps.SchemeGroupVersion.String(),
+		Spec:       apps.ReleaseSpec{},
 	}
 }
 
 func testCluster(name, project string) *infra.KubernetesCluster {
 	return &infra.KubernetesCluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       infra.KubernetesClusterKind,
-			APIVersion: infra.SchemeGroupVersion.String(),
-		},
+		Name:       name,
+		Namespace:  project,
+		Kind:       infra.KubernetesClusterKind,
+		APIVersion: infra.SchemeGroupVersion.String(),
 		Spec: infra.KubernetesClusterSpec{
 			ForProvider: infra.KubernetesClusterParameters{
 				Location: meta.LocationNineCZ42,
@@ -439,13 +426,9 @@ func testCluster(name, project string) *infra.KubernetesCluster {
 
 func testClusterData() *infra.ClusterData {
 	return &infra.ClusterData{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "test",
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       infra.ClusterDataKind,
-			APIVersion: infra.SchemeGroupVersion.String(),
-		},
+		Name:       "test",
+		Kind:       infra.ClusterDataKind,
+		APIVersion: infra.SchemeGroupVersion.String(),
 		Spec: infra.ClusterDataSpec{
 			ForProvider: infra.ClusterDataParameters{
 				ClusterReference: meta.Reference{

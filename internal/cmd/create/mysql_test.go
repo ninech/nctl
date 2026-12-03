@@ -13,7 +13,6 @@ import (
 	"github.com/ninech/nctl/internal/sshkey"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 )
@@ -115,7 +114,7 @@ func TestMySQL(t *testing.T) {
 				t.Errorf("mySQLCmd.Run() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			created := &storage.MySQL{ObjectMeta: metav1.ObjectMeta{Name: tt.create.Name, Namespace: apiClient.Project}}
+			created := &storage.MySQL{Name: tt.create.Name, Namespace: apiClient.Project}
 			if err := apiClient.Get(t.Context(), api.ObjectName(created), created); (err != nil) != tt.wantErr {
 				t.Fatalf("expected mysql to exist, got: %s", err)
 			}

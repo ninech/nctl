@@ -36,10 +36,8 @@ func TestApplication(t *testing.T) {
 	defer gitInfoService.Close()
 
 	existingApp := &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "some-name",
-			Namespace: testutil.DefaultProject,
-		},
+		Name:      "some-name",
+		Namespace: testutil.DefaultProject,
 		Spec: apps.ApplicationSpec{
 			ForProvider: apps.ApplicationParameters{
 				Git: apps.ApplicationGitConfig{
@@ -57,14 +55,10 @@ func TestApplication(t *testing.T) {
 					Env:             application.EnvVarsFromMap(map[string]string{"foo": "bar", "poo": "blue"}),
 					EnableBasicAuth: new(false),
 					DeployJob: &apps.DeployJob{
-						Job: apps.Job{
-							Command: "date",
-							Name:    "print-date",
-						},
-						FiniteJob: apps.FiniteJob{
-							Retries: new(int32(2)),
-							Timeout: &metav1.Duration{Duration: time.Minute},
-						},
+						Command: "date",
+						Name:    "print-date",
+						Retries: new(int32(2)),
+						Timeout: &metav1.Duration{Duration: time.Minute},
 					},
 				},
 				BuildEnv: application.EnvVarsFromMap(map[string]string{"BP_ENVIRONMENT_VARIABLE": "some-value"}),
@@ -197,10 +191,8 @@ func TestApplication(t *testing.T) {
 			orig: func() *apps.Application {
 				a := existingApp
 				a.Spec.ForProvider.Config.HealthProbe = &apps.Probe{
-					ProbeHandler: apps.ProbeHandler{
-						HTTPGet: &apps.HTTPGetAction{
-							Path: "/healthz",
-						},
+					HTTPGet: &apps.HTTPGetAction{
+						Path: "/healthz",
 					},
 					PeriodSeconds: new(int32(9)),
 				}
@@ -222,10 +214,8 @@ func TestApplication(t *testing.T) {
 			orig: func() *apps.Application {
 				a := existingApp
 				a.Spec.ForProvider.Config.HealthProbe = &apps.Probe{
-					ProbeHandler: apps.ProbeHandler{
-						HTTPGet: &apps.HTTPGetAction{
-							Path: "/healthz",
-						},
+					HTTPGet: &apps.HTTPGetAction{
+						Path: "/healthz",
 					},
 					PeriodSeconds: new(int32(9)),
 				}
@@ -521,12 +511,10 @@ func TestApplication(t *testing.T) {
 				a := existingApp.DeepCopy()
 				a.Spec.ForProvider.Config.ScheduledJobs = []apps.ScheduledJob{
 					{
-						Job:      apps.Job{Name: "nightly-backup", Command: "./backup.sh"},
+						Name: "nightly-backup", Command: "./backup.sh",
 						Schedule: "0 3 * * *",
-						FiniteJob: apps.FiniteJob{
-							Retries: new(int32(1)),
-							Timeout: &metav1.Duration{Duration: 5 * time.Minute},
-						},
+						Retries:  new(int32(1)),
+						Timeout:  &metav1.Duration{Duration: 5 * time.Minute},
 					},
 				}
 				return a
@@ -948,10 +936,8 @@ func TestApplication(t *testing.T) {
 		},
 		"delete service": {
 			orig: &apps.Application{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "some-name",
-					Namespace: testutil.DefaultProject,
-				},
+				Name:      "some-name",
+				Namespace: testutil.DefaultProject,
 				Spec: apps.ApplicationSpec{
 					ForProvider: apps.ApplicationParameters{
 						Git: existingApp.Spec.ForProvider.Git,

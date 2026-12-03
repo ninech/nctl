@@ -303,14 +303,10 @@ func (cmd *applicationCmd) config() apps.Config {
 
 	if len(cmd.DeployJob.Command) != 0 && len(cmd.DeployJob.Name) != 0 {
 		deployJob = &apps.DeployJob{
-			Job: apps.Job{
-				Name:    cmd.DeployJob.Name,
-				Command: cmd.DeployJob.Command,
-			},
-			FiniteJob: apps.FiniteJob{
-				Retries: new(cmd.DeployJob.Retries),
-				Timeout: &metav1.Duration{Duration: cmd.DeployJob.Timeout},
-			},
+			Name:    cmd.DeployJob.Name,
+			Command: cmd.DeployJob.Command,
+			Retries: new(cmd.DeployJob.Retries),
+			Timeout: &metav1.Duration{Duration: cmd.DeployJob.Timeout},
 		}
 	}
 	config := apps.Config{
@@ -321,10 +317,8 @@ func (cmd *applicationCmd) config() apps.Config {
 
 	if len(cmd.WorkerJob.Command) != 0 && len(cmd.WorkerJob.Name) != 0 {
 		workerJob := apps.WorkerJob{
-			Job: apps.Job{
-				Name:    cmd.WorkerJob.Name,
-				Command: cmd.WorkerJob.Command,
-			},
+			Name:    cmd.WorkerJob.Name,
+			Command: cmd.WorkerJob.Command,
 		}
 		if cmd.WorkerJob.Size != nil {
 			workerJob.Size = new(apps.ApplicationSize(*cmd.WorkerJob.Size))
@@ -335,14 +329,10 @@ func (cmd *applicationCmd) config() apps.Config {
 	if len(cmd.ScheduledJob.Command) != 0 && len(cmd.ScheduledJob.Name) != 0 &&
 		len(cmd.ScheduledJob.Schedule) != 0 {
 		scheduledJob := apps.ScheduledJob{
-			FiniteJob: apps.FiniteJob{
-				Retries: &cmd.ScheduledJob.Retries,
-				Timeout: &metav1.Duration{Duration: cmd.ScheduledJob.Timeout},
-			},
-			Job: apps.Job{
-				Name:    cmd.ScheduledJob.Name,
-				Command: cmd.ScheduledJob.Command,
-			},
+			Retries:  &cmd.ScheduledJob.Retries,
+			Timeout:  &metav1.Duration{Duration: cmd.ScheduledJob.Timeout},
+			Name:     cmd.ScheduledJob.Name,
+			Command:  cmd.ScheduledJob.Command,
 			Schedule: cmd.ScheduledJob.Schedule,
 		}
 		if cmd.ScheduledJob.Size != nil {
@@ -387,10 +377,8 @@ func (cmd *applicationCmd) newApplication(project string) *apps.Application {
 	name := getName(cmd.Name)
 
 	app := &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: apps.ApplicationSpec{
 			ForProvider: apps.ApplicationParameters{
 				Language: apps.Language(cmd.Language),

@@ -8,7 +8,6 @@ import (
 	observability "github.com/ninech/apis/observability/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 )
 
@@ -51,10 +50,8 @@ func (cmd *grafanaCmd) newGrafana(namespace string) *observability.Grafana {
 	name := getName(cmd.Name)
 
 	return &observability.Grafana{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: observability.GrafanaSpec{
 			ResourceSpec: runtimev1.ResourceSpec{},
 			ForProvider: observability.GrafanaParameters{

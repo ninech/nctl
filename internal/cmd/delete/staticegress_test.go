@@ -16,13 +16,11 @@ func TestStaticEgress(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := staticEgressCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	staticEgress := testutil.StaticEgress("test", testutil.DefaultProject, "my-app")

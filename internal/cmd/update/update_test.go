@@ -20,7 +20,6 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 // TestUpdateWithoutChanges covers the invocations that end up not changing
@@ -116,13 +115,13 @@ func TestUpdateWithoutChanges(t *testing.T) {
 			existingPostgres := testutil.Postgres(postgres, project, "nine-es34")
 			existingPostgres.Spec.ForProvider.MachineType = infra.MachineTypeNineDBS
 			existingApplication := &apps.Application{
-				ObjectMeta: metav1.ObjectMeta{Name: application, Namespace: project},
+				Name: application, Namespace: project,
 			}
 			existingBucket := &storage.Bucket{
-				ObjectMeta: metav1.ObjectMeta{Name: bucket, Namespace: project},
+				Name: bucket, Namespace: project,
 			}
 			existingBucketWithPolicy := &storage.Bucket{
-				ObjectMeta: metav1.ObjectMeta{Name: bucketWithPolicy, Namespace: project},
+				Name: bucketWithPolicy, Namespace: project,
 				Spec: storage.BucketSpec{
 					ForProvider: storage.BucketParameters{
 						LifecyclePolicies: []*storage.BucketLifecyclePolicy{

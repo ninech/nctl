@@ -55,10 +55,8 @@ func (cmd *postgresDatabaseCmd) newPostgresDatabase(namespace string) *storage.P
 	name := getName(cmd.Name)
 
 	postgresDatabase := &storage.PostgresDatabase{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: storage.PostgresDatabaseSpec{
 			ResourceSpec: runtimev1.ResourceSpec{
 				WriteConnectionSecretToReference: &runtimev1.SecretReference{

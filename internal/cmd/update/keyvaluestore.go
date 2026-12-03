@@ -8,7 +8,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type keyValueStoreCmd struct {
@@ -25,10 +24,8 @@ type keyValueStoreCmd struct {
 
 func (cmd *keyValueStoreCmd) Run(ctx context.Context, client *api.Client) error {
 	keyValueStore := &storage.KeyValueStore{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	return cmd.newUpdater(client, keyValueStore, storage.KeyValueStoreKind, func(current resource.Managed) error {

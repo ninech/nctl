@@ -13,19 +13,18 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestStaticEgress(t *testing.T) {
 	t.Parallel()
 
 	appTarget := meta.LocalTypedReference{
-		LocalReference: meta.LocalReference{Name: "my-app"},
-		GroupKind:      metav1.GroupKind{Group: apps.Group, Kind: apps.ApplicationKind},
+		Name:  "my-app",
+		Group: apps.Group, Kind: apps.ApplicationKind,
 	}
 	clusterTarget := meta.LocalTypedReference{
-		LocalReference: meta.LocalReference{Name: "my-cluster"},
-		GroupKind:      metav1.GroupKind{Group: infrastructure.Group, Kind: infrastructure.KubernetesClusterKind},
+		Name:  "my-cluster",
+		Group: infrastructure.Group, Kind: infrastructure.KubernetesClusterKind,
 	}
 
 	tests := []struct {

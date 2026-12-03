@@ -9,7 +9,6 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/kubeconfig"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 )
 
@@ -60,10 +59,8 @@ func (cmd *vclusterCmd) isAvailable(cluster *infrastructure.KubernetesCluster) b
 func (cmd *vclusterCmd) newCluster(project string) *infrastructure.KubernetesCluster {
 	name := getName(cmd.Name)
 	return &infrastructure.KubernetesCluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: infrastructure.KubernetesClusterSpec{
 			ResourceSpec: runtimev1.ResourceSpec{
 				WriteConnectionSecretToReference: &runtimev1.SecretReference{

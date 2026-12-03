@@ -9,7 +9,6 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 )
@@ -94,10 +93,8 @@ func TestBucketUser(t *testing.T) {
 
 func bucketUser(name, project, location string) *storage.BucketUser {
 	return &storage.BucketUser{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: storage.BucketUserSpec{
 			ForProvider: storage.BucketUserParameters{
 				Location: meta.LocationName(location),

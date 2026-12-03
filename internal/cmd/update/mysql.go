@@ -9,7 +9,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type mySQLCmd struct {
@@ -29,10 +28,8 @@ type mySQLCmd struct {
 
 func (cmd *mySQLCmd) Run(ctx context.Context, client *api.Client) error {
 	mysql := &storage.MySQL{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	upd := cmd.newUpdater(client, mysql, storage.MySQLKind, func(current resource.Managed) error {

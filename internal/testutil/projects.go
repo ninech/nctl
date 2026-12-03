@@ -2,7 +2,6 @@ package testutil
 
 import (
 	management "github.com/ninech/apis/management/v1alpha1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -11,11 +10,9 @@ func Projects(organization string, names ...string) []client.Object {
 	var projects []client.Object
 	for _, name := range names {
 		projects = append(projects, &management.Project{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      name,
-				Namespace: organization,
-			},
-			Spec: management.ProjectSpec{},
+			Name:      name,
+			Namespace: organization,
+			Spec:      management.ProjectSpec{},
 		})
 	}
 	return projects

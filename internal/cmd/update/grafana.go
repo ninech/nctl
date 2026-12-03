@@ -7,7 +7,6 @@ import (
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	observability "github.com/ninech/apis/observability/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type grafanaCmd struct {
@@ -19,10 +18,8 @@ type grafanaCmd struct {
 
 func (cmd *grafanaCmd) Run(ctx context.Context, client *api.Client) error {
 	grafana := &observability.Grafana{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	return cmd.newUpdater(client, grafana, observability.GrafanaKind, func(current resource.Managed) error {

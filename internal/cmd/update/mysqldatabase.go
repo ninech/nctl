@@ -21,10 +21,8 @@ type mysqlDatabaseCmd struct {
 
 func (cmd *mysqlDatabaseCmd) Run(ctx context.Context, client *api.Client) error {
 	mysqlDatabase := &storage.MySQLDatabase{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	upd := cmd.newUpdater(client, mysqlDatabase, storage.MySQLDatabaseKind, func(current resource.Managed) error {

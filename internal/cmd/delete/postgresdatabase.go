@@ -6,7 +6,6 @@ import (
 
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type postgresDatabaseCmd struct {
@@ -18,10 +17,8 @@ func (cmd *postgresDatabaseCmd) Run(ctx context.Context, client *api.Client) err
 	defer cancel()
 
 	postgresDatabase := &storage.PostgresDatabase{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	d := cmd.newDeleter(

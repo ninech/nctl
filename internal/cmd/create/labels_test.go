@@ -18,8 +18,8 @@ func TestCreateWithLabels(t *testing.T) {
 	apiClient := testutil.SetupClient(t)
 
 	cmd := bucketUserCmd{
-		ResourceCmd: ResourceCmd{Name: "labelled"},
-		Location:    "nine-es34",
+		Name:     "labelled",
+		Location: "nine-es34",
 	}
 	is.NoError(cmd.Labels.UnmarshalText([]byte("review-app=true")))
 	is.NoError(cmd.Labels.UnmarshalText([]byte("example.com/pr=123")))

@@ -10,7 +10,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -20,11 +19,9 @@ func TestApplication(t *testing.T) {
 
 	const otherProject = "my-pretty-other-project"
 	app := apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: testutil.DefaultProject,
-		},
-		Spec: apps.ApplicationSpec{},
+		Name:      "test",
+		Namespace: testutil.DefaultProject,
+		Spec:      apps.ApplicationSpec{},
 	}
 	app2 := app
 	app2.Name = app2.Name + "-2"
@@ -305,9 +302,7 @@ dev      dev-second  dev-second  sample-second
 			)
 
 			cmd := applicationsCmd{
-				ResourceCmd: ResourceCmd{
-					Name: testCase.name,
-				},
+				Name:                 testCase.name,
 				BasicAuthCredentials: true,
 			}
 
@@ -474,9 +469,7 @@ Visit https://docs.nine.ch/a/myshbw3EY1 to see instructions on how to setup cust
 			)
 
 			cmd := applicationsCmd{
-				ResourceCmd: ResourceCmd{
-					Name: testCase.name,
-				},
+				Name:                 testCase.name,
 				BasicAuthCredentials: false,
 				DNS:                  true,
 			}
@@ -494,14 +487,10 @@ Visit https://docs.nine.ch/a/myshbw3EY1 to see instructions on how to setup cust
 
 func newApplication(name, project string) *apps.Application {
 	return &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       apps.ApplicationKind,
-			APIVersion: apps.SchemeGroupVersion.String(),
-		},
+		Name:       name,
+		Namespace:  project,
+		Kind:       apps.ApplicationKind,
+		APIVersion: apps.SchemeGroupVersion.String(),
 		Spec: apps.ApplicationSpec{
 			ForProvider: apps.ApplicationParameters{
 				Git: apps.ApplicationGitConfig{
@@ -539,14 +528,10 @@ func txtRecordContent(value string) string {
 
 func newBasicAuthSecret(name, project string, basicAuth application.BasicAuth) *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "Secret",
-			APIVersion: corev1.SchemeGroupVersion.String(),
-		},
+		Name:       name,
+		Namespace:  project,
+		Kind:       "Secret",
+		APIVersion: corev1.SchemeGroupVersion.String(),
 		Data: map[string][]byte{
 			application.BasicAuthUsernameKey: []byte(basicAuth.Username),
 			application.BasicAuthPasswordKey: []byte(basicAuth.Password),

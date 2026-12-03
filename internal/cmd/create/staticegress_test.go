@@ -106,7 +106,7 @@ func TestStaticEgress(t *testing.T) {
 				t.Errorf("staticEgressCmd.Run() error = %v, wantErr %v", err, tt.wantErr)
 			}
 
-			created := &networking.StaticEgress{ObjectMeta: metav1.ObjectMeta{Name: tt.create.Name, Namespace: apiClient.Project}}
+			created := &networking.StaticEgress{Name: tt.create.Name, Namespace: apiClient.Project}
 			if err := apiClient.Get(t.Context(), api.ObjectName(created), created); (err != nil) != tt.wantErr {
 				t.Fatalf("expected static egress to exist, got: %s", err)
 			}

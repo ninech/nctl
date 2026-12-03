@@ -32,38 +32,34 @@ func TestServiceConnection(t *testing.T) {
 			update: serviceConnectionCmd{
 				KubernetesClusterOptions: serviceconnection.KubernetesClusterOptions{
 					PodSelector: &flag.LabelSelector{
-						LabelSelector: metav1.LabelSelector{
-							MatchLabels: map[string]string{
-								"key1": "value1",
+						MatchLabels: map[string]string{
+							"key1": "value1",
+						},
+						MatchExpressions: []metav1.LabelSelectorRequirement{
+							{
+								Key:      "key2",
+								Operator: metav1.LabelSelectorOperator("In"),
+								Values:   []string{"value1", "value2"},
 							},
-							MatchExpressions: []metav1.LabelSelectorRequirement{
-								{
-									Key:      "key2",
-									Operator: metav1.LabelSelectorOperator("In"),
-									Values:   []string{"value1", "value2"},
-								},
-								{
-									Key:      "key3",
-									Operator: metav1.LabelSelectorOperator("Exists"),
-								},
+							{
+								Key:      "key3",
+								Operator: metav1.LabelSelectorOperator("Exists"),
 							},
 						},
 					},
 					NamespaceSelector: &flag.LabelSelector{
-						LabelSelector: metav1.LabelSelector{
-							MatchLabels: map[string]string{
-								"key4": "value4",
+						MatchLabels: map[string]string{
+							"key4": "value4",
+						},
+						MatchExpressions: []metav1.LabelSelectorRequirement{
+							{
+								Key:      "key5",
+								Operator: metav1.LabelSelectorOperator("In"),
+								Values:   []string{"value3", "value4"},
 							},
-							MatchExpressions: []metav1.LabelSelectorRequirement{
-								{
-									Key:      "key5",
-									Operator: metav1.LabelSelectorOperator("In"),
-									Values:   []string{"value3", "value4"},
-								},
-								{
-									Key:      "key6",
-									Operator: metav1.LabelSelectorOperator("Exists"),
-								},
+							{
+								Key:      "key6",
+								Operator: metav1.LabelSelectorOperator("Exists"),
 							},
 						},
 					},

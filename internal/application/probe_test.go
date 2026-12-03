@@ -72,9 +72,7 @@ func TestApplyProbePatch(t *testing.T) {
 			name: "set both fields on existing probe updates both",
 			cfg: apps.Config{
 				HealthProbe: &apps.Probe{
-					ProbeHandler: apps.ProbeHandler{
-						HTTPGet: &apps.HTTPGetAction{Path: "/old"},
-					},
+					HTTPGet:       &apps.HTTPGetAction{Path: "/old"},
 					PeriodSeconds: new(int32(3)),
 				},
 			},
@@ -92,9 +90,7 @@ func TestApplyProbePatch(t *testing.T) {
 			name: "clear Path removes HTTPGet but keeps probe if other fields remain",
 			cfg: apps.Config{
 				HealthProbe: &apps.Probe{
-					ProbeHandler: apps.ProbeHandler{
-						HTTPGet: &apps.HTTPGetAction{Path: "/keep-me?no"},
-					},
+					HTTPGet:       &apps.HTTPGetAction{Path: "/keep-me?no"},
 					PeriodSeconds: new(int32(5)),
 				},
 			},
@@ -111,9 +107,7 @@ func TestApplyProbePatch(t *testing.T) {
 			name: "clear PeriodSeconds sets it to nil but preserves HTTPGet",
 			cfg: apps.Config{
 				HealthProbe: &apps.Probe{
-					ProbeHandler: apps.ProbeHandler{
-						HTTPGet: &apps.HTTPGetAction{Path: "/ok"},
-					},
+					HTTPGet:       &apps.HTTPGetAction{Path: "/ok"},
 					PeriodSeconds: new(int32(11)),
 				},
 			},
@@ -130,7 +124,7 @@ func TestApplyProbePatch(t *testing.T) {
 			name: "clearing last fields removes the whole HealthProbe",
 			cfg: apps.Config{
 				HealthProbe: &apps.Probe{
-					ProbeHandler:  apps.ProbeHandler{HTTPGet: &apps.HTTPGetAction{Path: "/gone"}},
+					HTTPGet:       &apps.HTTPGetAction{Path: "/gone"},
 					PeriodSeconds: nil,
 				},
 			},

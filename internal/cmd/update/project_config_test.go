@@ -9,7 +9,6 @@ import (
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 )
 
@@ -21,10 +20,8 @@ func TestConfig(t *testing.T) {
 	initialSize := testutil.AppMicro
 
 	existingConfig := &apps.ProjectConfig{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      project,
-			Namespace: project,
-		},
+		Name:      project,
+		Namespace: project,
 		Spec: apps.ProjectConfigSpec{
 			ForProvider: apps.ProjectConfigParameters{
 				Config: apps.Config{

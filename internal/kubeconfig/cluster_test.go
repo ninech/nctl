@@ -10,7 +10,6 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/tools/clientcmd"
 )
 
@@ -19,10 +18,8 @@ func TestLoginCluster(t *testing.T) {
 	is := require.New(t)
 
 	cluster := &infrastructure.KubernetesCluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: "test",
-		},
+		Name:      "test",
+		Namespace: "test",
 		Status: infrastructure.KubernetesClusterStatus{
 			AtProvider: infrastructure.KubernetesClusterObservation{
 				ClusterObservation: infrastructure.ClusterObservation{
@@ -69,7 +66,7 @@ func TestLoginClusterNotFound(t *testing.T) {
 
 	apiClient := testutil.SetupClient(t, testutil.WithKubeconfig())
 	err := LoginCluster(t.Context(), apiClient, format.Writer{}, api.ObjectName(&infrastructure.KubernetesCluster{
-		ObjectMeta: metav1.ObjectMeta{Name: "missing", Namespace: testutil.DefaultProject},
+		Name: "missing", Namespace: testutil.DefaultProject,
 	}), false)
 	require.Error(t, err)
 }

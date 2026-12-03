@@ -8,7 +8,6 @@ import (
 	infrastructure "github.com/ninech/apis/infrastructure/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/sshkey"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	res "k8s.io/apimachinery/pkg/api/resource"
 )
@@ -33,10 +32,8 @@ type cloudVMCmd struct {
 
 func (cmd *cloudVMCmd) Run(ctx context.Context, client *api.Client) error {
 	cloudvm := &infrastructure.CloudVirtualMachine{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	if err := cmd.newUpdater(client, cloudvm, infrastructure.CloudVirtualMachineKind, func(current resource.Managed) error {

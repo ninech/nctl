@@ -7,7 +7,6 @@ import (
 	apps "github.com/ninech/apis/apps/v1alpha1"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestBuild(t *testing.T) {
@@ -15,15 +14,11 @@ func TestBuild(t *testing.T) {
 	is := require.New(t)
 
 	build := apps.Build{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       apps.BuildKind,
-			APIVersion: apps.BuildGroupVersionKind.Version,
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: testutil.DefaultProject,
-		},
-		Spec: apps.BuildSpec{},
+		Kind:       apps.BuildKind,
+		APIVersion: apps.BuildGroupVersionKind.Version,
+		Name:       "test",
+		Namespace:  testutil.DefaultProject,
+		Spec:       apps.BuildSpec{},
 	}
 	build2 := build
 	build2.Name = build2.Name + "-2"

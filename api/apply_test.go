@@ -12,7 +12,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 )
@@ -188,7 +187,7 @@ func TestApplyOverObjectWithoutMetadata(t *testing.T) {
 	ctx := t.Context()
 
 	const name = "bare"
-	existing := &iam.APIServiceAccount{ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: "default"}}
+	existing := &iam.APIServiceAccount{Name: name, Namespace: "default"}
 	apiClient := testutil.SetupClient(t, testutil.WithObjects(existing))
 
 	r := manifest(labeledAPIServiceAccountYAML, name)

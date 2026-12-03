@@ -16,13 +16,11 @@ func TestServiceConnection(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := serviceConnectionCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	sc := testutil.ServiceConnection("test", testutil.DefaultProject)

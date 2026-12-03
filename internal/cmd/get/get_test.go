@@ -64,7 +64,7 @@ func (w *cancelAfterWatch) Stop() {
 func NewTestCmd(t testing.TB, w io.Writer, outFormat outputFormat, opts ...func(*Cmd)) *Cmd {
 	t.Helper()
 
-	cmd := &Cmd{output: output{Format: outFormat}}
+	cmd := &Cmd{Format: outFormat}
 	require.NoError(t, cmd.BeforeApply(format.IOStreams{Out: w, ErrOut: t.Output()}))
 	for _, opt := range opts {
 		opt(cmd)

@@ -9,8 +9,6 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/format"
-
-	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 // all fields need to be pointers so we can detect if they have been set by
@@ -36,10 +34,8 @@ func (cmd *configCmd) newUpdater(
 
 func (cmd *configCmd) Run(ctx context.Context, client *api.Client) error {
 	cfg := &apps.ProjectConfig{
-		ObjectMeta: v1.ObjectMeta{
-			Name:      client.Project,
-			Namespace: client.Project,
-		},
+		Name:      client.Project,
+		Namespace: client.Project,
 	}
 
 	upd := cmd.newUpdater(client, cfg, apps.ProjectConfigKind, func(current resource.Managed) error {

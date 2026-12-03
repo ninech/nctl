@@ -9,8 +9,6 @@ import (
 	apps "github.com/ninech/apis/apps/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/format"
-
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type configCmd struct {
@@ -42,10 +40,8 @@ func (cmd *configCmd) Run(ctx context.Context, client *api.Client) error {
 	defer cancel()
 
 	c := &apps.ProjectConfig{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      client.Project,
-			Namespace: client.Project,
-		},
+		Name:      client.Project,
+		Namespace: client.Project,
 	}
 
 	d := cmd.newDeleter(c, apps.ProjectConfigKind)
