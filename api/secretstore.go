@@ -9,6 +9,10 @@ import (
 	"github.com/ninech/nctl/api/internal/credential"
 )
 
+// ErrKeyringUnavailable is returned by a [SecretStore] of [KeyringCredentials]
+// whose keyring cannot be reached, so it cannot tell whether it holds a secret.
+var ErrKeyringUnavailable = credential.ErrUnavailable
+
 // SecretStore keeps secrets by key.
 // Get and Delete return an error matching [io/fs.ErrNotExist] if the store holds no secret for the key.
 type SecretStore interface {
