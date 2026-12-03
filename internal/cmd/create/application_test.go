@@ -25,7 +25,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 )
 
@@ -911,22 +910,18 @@ func TestApplicationBuildTimeout(t *testing.T) {
 
 	is := require.New(t)
 	cmd := applicationCmd{
-		ResourceCmd: ResourceCmd{
-			Wait:        true,
-			WaitTimeout: 300 * time.Millisecond,
-			Name:        "some-name",
-		},
+		Wait:                true,
+		WaitTimeout:         300 * time.Millisecond,
+		Name:                "some-name",
 		SkipRepoAccessCheck: true,
 	}
 	project := testutil.DefaultProject
 
 	build := &apps.Build{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "any-name",
-			Namespace: project,
-			Labels: map[string]string{
-				application.ApplicationNameLabel: cmd.Name,
-			},
+		Name:      "any-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
 		},
 	}
 
@@ -961,10 +956,9 @@ func TestApplicationBuildTimeout(t *testing.T) {
 				close(errCh)
 				return
 			case <-ticker.C:
-				app := &apps.Application{ObjectMeta: metav1.ObjectMeta{
+				app := &apps.Application{
 					Name:      cmd.Name,
-					Namespace: project,
-				}}
+					Namespace: project}
 				if err := setResourceCondition(ctx, client, app, runtimev1.ReconcileSuccess()); err != nil {
 					errCh <- err
 				}
