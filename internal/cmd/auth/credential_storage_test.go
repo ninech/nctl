@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alecthomas/kong"
 	"github.com/int128/kubelogin/pkg/oidc"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/format"
@@ -302,7 +304,7 @@ func loadExecConfig(t *testing.T) *clientcmdapi.ExecConfig {
 // Logging out must not fail on a machine without a keyring, as nctl can not use
 // credentials in a keyring it can not reach. See https://github.com/ninech/nctl/issues/514.
 func TestLogoutWithoutKeyring(t *testing.T) {
-	tests := map[string]clientcmdapi.Config{
+	configs := map[string]clientcmdapi.Config{
 		"oidc": {},
 		"client credentials": {
 			Clusters: map[string]*clientcmdapi.Cluster{testAPIHost: {Server: "https://" + testAPIHost}},
@@ -312,25 +314,49 @@ func TestLogoutWithoutKeyring(t *testing.T) {
 			}}},
 		},
 	}
-	for name, config := range tests {
+	for name, config := range configs {
+		for _, insecure := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/insecure=%t", name, insecure), func(t *testing.T) {
+				is := require.New(t)
+				t.Setenv("HOME", t.TempDir())
+				t.Setenv("XDG_CONFIG_HOME", "")
+				keyring.MockInitWithError(errors.New("the name is not activatable"))
+				t.Cleanup(keyring.MockInit)
+				is.NoError(clientcmd.WriteToFile(config, useKubeconfig(t)))
+
+				out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
+				logout := &LogoutCmd{
+					Writer:          format.NewWriter(out, errOut),
+					APIURL:          "https://" + testAPIHost,
+					IssuerURL:       "https://issuer.example.org",
+					ClientID:        "client",
+					InsecureStorage: insecure,
+				}
+				is.NoError(logout.Run(t.Context(), api.KeyringCredentials{}))
+				is.Contains(out.String(), "already logged out")
+				if insecure {
+					is.Empty(errOut.String(), "insecure storage does not access the keyring")
+				} else {
+					is.Contains(errOut.String(), "keyring")
+				}
+			})
+		}
+	}
+}
+
+func TestInsecureStorageFromEnv(t *testing.T) {
+	t.Setenv("NCTL_INSECURE_STORAGE", "true")
+	for name, cmd := range map[string]any{"login": &LoginCmd{}, "logout": &LogoutCmd{}} {
 		t.Run(name, func(t *testing.T) {
 			is := require.New(t)
-			t.Setenv("HOME", t.TempDir())
-			t.Setenv("XDG_CONFIG_HOME", "")
-			keyring.MockInitWithError(errors.New("the name is not activatable"))
-			t.Cleanup(keyring.MockInit)
-			is.NoError(clientcmd.WriteToFile(config, useKubeconfig(t)))
-
-			out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
-			logout := &LogoutCmd{
-				Writer:    format.NewWriter(out, errOut),
-				APIURL:    "https://" + testAPIHost,
-				IssuerURL: "https://issuer.example.org",
-				ClientID:  "client",
+			_, err := kong.Must(cmd, LoginKongVars(), testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse(nil)
+			is.NoError(err)
+			switch cmd := cmd.(type) {
+			case *LoginCmd:
+				is.True(cmd.InsecureStorage)
+			case *LogoutCmd:
+				is.True(cmd.InsecureStorage)
 			}
-			is.NoError(logout.Run(t.Context(), api.KeyringCredentials{}))
-			is.Contains(out.String(), "already logged out")
-			is.Contains(errOut.String(), "keyring")
 		})
 	}
 }

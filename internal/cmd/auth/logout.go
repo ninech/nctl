@@ -16,11 +16,12 @@ import (
 )
 
 type LogoutCmd struct {
-	format.Writer `hidden:""`
-	APIURL        string `help:"URL of the Nine API." default:"https://nineapis.ch" env:"NCTL_API_URL" name:"api-url"`
-	IssuerURL     string `help:"OIDC issuer URL of the API." default:"https://auth.nine.ch/auth/realms/pub"`
-	ClientID      string `help:"OIDC client ID of the API." default:"nineapis.ch-f178254"`
-	tk            api.TokenGetter
+	format.Writer   `hidden:""`
+	APIURL          string `help:"URL of the Nine API." default:"https://nineapis.ch" env:"NCTL_API_URL" name:"api-url"`
+	IssuerURL       string `help:"OIDC issuer URL of the API." default:"https://auth.nine.ch/auth/realms/pub"`
+	ClientID        string `help:"OIDC client ID of the API." default:"nineapis.ch-f178254"`
+	InsecureStorage bool   `help:"Remove credentials from plain text files only, without accessing the keyring of the operating system." env:"NCTL_INSECURE_STORAGE"`
+	tk              api.TokenGetter
 }
 
 // Run logs out and removes the tokens or client secret of the login from creds.
@@ -42,7 +43,10 @@ func (l *LogoutCmd) Run(ctx context.Context, creds api.Credentials) error {
 		return err
 	}
 	if !ok {
-		return l.logoutOIDC(ctx, creds, api.OIDCLogin{IssuerURL: l.IssuerURL, ClientID: l.ClientID})
+		args = api.ExecArgs{IssuerURL: l.IssuerURL, ClientID: l.ClientID}
+	}
+	if l.InsecureStorage {
+		args.Storage = api.StorageFile
 	}
 
 	switch args.Command {
