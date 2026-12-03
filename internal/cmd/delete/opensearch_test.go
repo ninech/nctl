@@ -16,13 +16,11 @@ func TestOpenSearch(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := openSearchCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	opensearch := testutil.OpenSearch("test", testutil.DefaultProject, "nine-es34")

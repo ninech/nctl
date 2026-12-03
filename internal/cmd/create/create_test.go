@@ -9,7 +9,6 @@ import (
 	iam "github.com/ninech/apis/iam/v1alpha1"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/watch"
 )
@@ -18,10 +17,8 @@ func TestCreate(t *testing.T) {
 	t.Parallel()
 
 	asa := &iam.APIServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: "default",
-		},
+		Name:      "test",
+		Namespace: "default",
 		Spec: iam.APIServiceAccountSpec{
 			ResourceSpec: runtimev1.ResourceSpec{
 				WriteConnectionSecretToReference: &runtimev1.SecretReference{

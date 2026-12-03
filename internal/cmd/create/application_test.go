@@ -23,7 +23,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 )
 
@@ -680,33 +679,27 @@ func TestApplicationWait(t *testing.T) {
 	t.Parallel()
 
 	cmd := applicationCmd{
-		ResourceCmd: ResourceCmd{
-			Wait:        true,
-			WaitTimeout: time.Second * 5,
-			Name:        "some-name",
-		},
+		Wait:                true,
+		WaitTimeout:         time.Second * 5,
+		Name:                "some-name",
 		BasicAuth:           new(true),
 		SkipRepoAccessCheck: true,
 	}
 	project := testutil.DefaultProject
 
 	build := &apps.Build{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "any-name",
-			Namespace: project,
-			Labels: map[string]string{
-				application.ApplicationNameLabel: cmd.Name,
-			},
+		Name:      "any-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
 		},
 	}
 
 	release := &apps.Release{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "another-name",
-			Namespace: project,
-			Labels: map[string]string{
-				application.ApplicationNameLabel: cmd.Name,
-			},
+		Name:      "another-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
 		},
 		Spec: apps.ReleaseSpec{
 			ForProvider: apps.ReleaseParameters{
@@ -719,12 +712,10 @@ func TestApplicationWait(t *testing.T) {
 
 	// we are also creating a basic auth secret
 	basicAuth := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "some-name-basic-auth",
-			Namespace: project,
-			Labels: map[string]string{
-				application.ApplicationNameLabel: cmd.Name,
-			},
+		Name:      "some-name-basic-auth",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
 		},
 		Data: map[string][]byte{
 			application.BasicAuthUsernameKey: []byte("some-name"),
@@ -830,22 +821,18 @@ func TestApplicationBuildFail(t *testing.T) {
 
 	is := require.New(t)
 	cmd := applicationCmd{
-		ResourceCmd: ResourceCmd{
-			Wait:        true,
-			WaitTimeout: time.Second * 5,
-			Name:        "some-name",
-		},
+		Wait:                true,
+		WaitTimeout:         time.Second * 5,
+		Name:                "some-name",
 		SkipRepoAccessCheck: true,
 	}
 	project := testutil.DefaultProject
 
 	build := &apps.Build{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "any-name",
-			Namespace: project,
-			Labels: map[string]string{
-				application.ApplicationNameLabel: cmd.Name,
-			},
+		Name:      "any-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
 		},
 	}
 
@@ -882,10 +869,9 @@ func TestApplicationBuildFail(t *testing.T) {
 				close(errors)
 				return
 			case <-ticker.C:
-				app := &apps.Application{ObjectMeta: metav1.ObjectMeta{
+				app := &apps.Application{
 					Name:      cmd.Name,
-					Namespace: project,
-				}}
+					Namespace: project}
 
 				if err := setResourceCondition(ctx, client, app, runtimev1.ReconcileSuccess()); err != nil {
 					errors <- err

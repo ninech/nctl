@@ -279,10 +279,8 @@ func TestBucketGet(t *testing.T) {
 
 func bucket(name, project string, loc meta.LocationName) storage.Bucket {
 	return storage.Bucket{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: storage.BucketSpec{
 			ForProvider: storage.BucketParameters{
 				Location:    loc,

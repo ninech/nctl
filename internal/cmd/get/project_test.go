@@ -171,9 +171,7 @@ dev      <none>
 			)
 
 			cmd := projectCmd{
-				ResourceCmd: ResourceCmd{
-					Name: testCase.name,
-				},
+				Name: testCase.name,
 			}
 
 			err := cmd.Run(t.Context(), apiClient, get)
@@ -205,12 +203,10 @@ func TestProjectsConfigErrors(t *testing.T) {
 	is := require.New(t)
 	apiClient := testutil.SetupClient(t)
 	cmd := projectCmd{
-		ResourceCmd: ResourceCmd{
-			Name: "testproject",
-		},
+		Name: "testproject",
 	}
 	get := &Cmd{
-		output: output{Format: full},
+		Format: full,
 	}
 	// there is no kubeconfig so we expect to fail
 	is.Error(cmd.Run(t.Context(), apiClient, get))

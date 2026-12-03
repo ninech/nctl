@@ -41,10 +41,8 @@ func (c *ClientCredentialsCmd) Run(ctx context.Context, creds api.Credentials) e
 		return err
 	}
 	execCredential := &clientauthenticationv1.ExecCredential{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: clientauthenticationv1.SchemeGroupVersion.String(),
-			Kind:       "ExecCredential",
-		},
+		APIVersion: clientauthenticationv1.SchemeGroupVersion.String(),
+		Kind:       "ExecCredential",
 		Status: &clientauthenticationv1.ExecCredentialStatus{
 			Token:               token.AccessToken,
 			ExpirationTimestamp: new(metav1.NewTime(token.Expiry)),

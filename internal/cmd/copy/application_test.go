@@ -118,8 +118,8 @@ func TestApplication(t *testing.T) {
 				},
 			}),
 			sourceGitAuthSecret: &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{Name: "source", Namespace: "default"},
-				Data:       map[string][]byte{"foo": []byte("bar")},
+				Name: "source", Namespace: "default",
+				Data: map[string][]byte{"foo": []byte("bar")},
 			},
 			cmd: applicationCmd{
 				ResourceCmd: ResourceCmd{
@@ -137,10 +137,8 @@ func TestApplication(t *testing.T) {
 				},
 			},
 			staticEgress: &networking.StaticEgress{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "source",
-					Namespace: "default",
-				},
+				Name:      "source",
+				Namespace: "default",
 				Spec: networking.StaticEgressSpec{
 					ForProvider: networking.StaticEgressParameters{
 						Target: meta.LocalTypedReference{
@@ -209,10 +207,8 @@ func TestApplication(t *testing.T) {
 
 func newApp(name string, spec apps.ApplicationSpec) *apps.Application {
 	return &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: "default",
-		},
-		Spec: spec,
+		Name:      name,
+		Namespace: "default",
+		Spec:      spec,
 	}
 }

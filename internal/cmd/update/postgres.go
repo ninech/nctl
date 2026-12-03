@@ -9,7 +9,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type postgresCmd struct {
@@ -23,10 +22,8 @@ type postgresCmd struct {
 
 func (cmd *postgresCmd) Run(ctx context.Context, client *api.Client) error {
 	postgres := &storage.Postgres{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	upd := cmd.newUpdater(client, postgres, storage.PostgresKind, func(current resource.Managed) error {

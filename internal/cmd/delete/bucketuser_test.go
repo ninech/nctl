@@ -12,20 +12,17 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestBucketUser(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := bucketUserCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	bu := bucketUser("test", testutil.DefaultProject, "nine-es34")
@@ -56,10 +53,8 @@ func TestBucketUser(t *testing.T) {
 
 func bucketUser(name, project, location string) *storage.BucketUser {
 	return &storage.BucketUser{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: storage.BucketUserSpec{
 			ForProvider: storage.BucketUserParameters{
 				Location: meta.LocationName(location),

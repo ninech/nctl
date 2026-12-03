@@ -11,7 +11,6 @@ import (
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/internal/testutil"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -223,10 +222,8 @@ func TestOpenSearch(t *testing.T) {
 
 					// Add the ObjectsBucket resource to the fake client
 					bucket := &storage.Bucket{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      instance.snapshotBucket,
-							Namespace: instance.project,
-						},
+						Name:      instance.snapshotBucket,
+						Namespace: instance.project,
 						Spec: storage.BucketSpec{
 							ForProvider: storage.BucketParameters{
 								Location: meta.LocationNineCZ42,
@@ -242,11 +239,9 @@ func TestOpenSearch(t *testing.T) {
 				}
 
 				objects = append(objects, created, &corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      created.GetWriteConnectionSecretToReference().Name,
-						Namespace: created.GetWriteConnectionSecretToReference().Namespace,
-					},
-					Data: map[string][]byte{storage.OpenSearchUser: []byte(created.GetWriteConnectionSecretToReference().Name + "-topsecret")},
+					Name:      created.GetWriteConnectionSecretToReference().Name,
+					Namespace: created.GetWriteConnectionSecretToReference().Namespace,
+					Data:      map[string][]byte{storage.OpenSearchUser: []byte(created.GetWriteConnectionSecretToReference().Name + "-topsecret")},
 				})
 			}
 			apiClient := testutil.SetupClient(

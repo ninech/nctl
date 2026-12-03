@@ -8,8 +8,6 @@ import (
 	networking "github.com/ninech/apis/networking/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/serviceconnection"
-
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type serviceConnectionCmd struct {
@@ -19,10 +17,8 @@ type serviceConnectionCmd struct {
 
 func (cmd *serviceConnectionCmd) Run(ctx context.Context, client *api.Client) error {
 	sc := &networking.ServiceConnection{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	return cmd.newUpdater(client, sc, networking.ServiceConnectionKind, func(current resource.Managed) error {

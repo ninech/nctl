@@ -145,10 +145,8 @@ type dockerfileBuild struct {
 
 func (cmd *applicationCmd) Run(ctx context.Context, client *api.Client) error {
 	app := &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	var upd *updater
@@ -453,7 +451,7 @@ func (job workerJob) applyUpdates(w format.Writer, cfg *apps.Config) {
 		}
 	}
 
-	newJob := apps.WorkerJob{Job: apps.Job{Name: *job.Name}}
+	newJob := apps.WorkerJob{Name: *job.Name}
 	if job.Command != nil {
 		newJob.Command = *job.Command
 	}
@@ -507,7 +505,7 @@ func (job scheduledJob) applyUpdates(w format.Writer, cfg *apps.Config) {
 		}
 	}
 
-	newJob := apps.ScheduledJob{Job: apps.Job{Name: *job.Name}}
+	newJob := apps.ScheduledJob{Name: *job.Name}
 	if job.Command != nil {
 		newJob.Command = *job.Command
 	}

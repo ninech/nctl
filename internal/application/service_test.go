@@ -9,7 +9,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/internal/format"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestServicesFromReferences(t *testing.T) {
@@ -147,16 +146,16 @@ func TestUpdateServices(t *testing.T) {
 	t.Parallel()
 
 	kvsTarget := meta.TypedReference{
-		Reference: meta.Reference{Name: "my-kvs", Namespace: "default"},
-		GroupKind: metav1.GroupKind{Group: "storage.nine.ch", Kind: "KeyValueStore"},
+		Name: "my-kvs", Namespace: "default",
+		Group: "storage.nine.ch", Kind: "KeyValueStore",
 	}
 	mysqlTarget := meta.TypedReference{
-		Reference: meta.Reference{Name: "my-db", Namespace: "default"},
-		GroupKind: metav1.GroupKind{Group: "storage.nine.ch", Kind: "MySQL"},
+		Name: "my-db", Namespace: "default",
+		Group: "storage.nine.ch", Kind: "MySQL",
 	}
 	newKvsTarget := meta.TypedReference{
-		Reference: meta.Reference{Name: "new-kvs", Namespace: "default"},
-		GroupKind: metav1.GroupKind{Group: "storage.nine.ch", Kind: "KeyValueStore"},
+		Name: "new-kvs", Namespace: "default",
+		Group: "storage.nine.ch", Kind: "KeyValueStore",
 	}
 
 	tests := []struct {

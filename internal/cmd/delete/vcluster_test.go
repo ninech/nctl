@@ -11,26 +11,21 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestVCluster(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := vclusterCmd{
-		ResourceCmd: ResourceCmd{
-			Writer: format.NewWriter(out, out),
-			Name:   "test",
-			Force:  true,
-			Wait:   false,
-		},
+		Writer: format.NewWriter(out, out),
+		Name:   "test",
+		Force:  true,
+		Wait:   false,
 	}
 
 	cluster := &infrastructure.KubernetesCluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: testutil.DefaultProject,
-		},
+		Name:      "test",
+		Namespace: testutil.DefaultProject,
 		Spec: infrastructure.KubernetesClusterSpec{
 			ForProvider: infrastructure.KubernetesClusterParameters{
 				VCluster: &infrastructure.VClusterSettings{},

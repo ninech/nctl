@@ -12,7 +12,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestBucket(t *testing.T) {
@@ -751,10 +750,8 @@ func TestBucket(t *testing.T) {
 			name := "bucket-" + t.Name()
 
 			orig := &storage.Bucket{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      name,
-					Namespace: project,
-				},
+				Name:      name,
+				Namespace: project,
 				Spec: storage.BucketSpec{
 					ForProvider: *tc.origForProvider,
 				},
@@ -800,10 +797,8 @@ func TestBucketNoFlagsDoesNotUpdate(t *testing.T) {
 	project := "proj-" + t.Name()
 	name := "bucket-" + t.Name()
 	orig := &storage.Bucket{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 	}
 
 	apiClient := testutil.SetupClient(
@@ -812,7 +807,7 @@ func TestBucketNoFlagsDoesNotUpdate(t *testing.T) {
 		testutil.WithObjects(orig),
 	)
 
-	cmd := bucketCmd{ResourceCmd: ResourceCmd{Name: name}}
+	cmd := bucketCmd{Name: name}
 	// Nothing to change is not an error, it just must not write the bucket.
 	is.NoError(cmd.Run(t.Context(), apiClient))
 

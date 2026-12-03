@@ -8,7 +8,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtimeclient "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -74,7 +73,7 @@ func TestClient_RotateCredentials(t *testing.T) {
 
 func connectionSecret(name, namespace string) *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: namespace},
-		Data:       map[string][]byte{"password": []byte("old")},
+		Name: name, Namespace: namespace,
+		Data: map[string][]byte{"password": []byte("old")},
 	}
 }

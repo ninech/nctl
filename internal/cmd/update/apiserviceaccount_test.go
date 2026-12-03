@@ -10,7 +10,6 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestAPIServiceAccount(t *testing.T) {
@@ -28,11 +27,9 @@ func TestAPIServiceAccount(t *testing.T) {
 	}{
 		"all fields update": {
 			orig: &iam.APIServiceAccount{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      asaName,
-					Namespace: organization,
-				},
-				Spec: iam.APIServiceAccountSpec{},
+				Name:      asaName,
+				Namespace: organization,
+				Spec:      iam.APIServiceAccountSpec{},
 			},
 			cmd: apiServiceAccountCmd{
 				ResourceCmd:        ResourceCmd{Name: asaName},

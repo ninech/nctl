@@ -12,7 +12,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/internal/format"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 // capturingCmd records the exec.Cmd passed to runCommand
@@ -25,10 +24,8 @@ type capturingCmd struct {
 // testSecret creates a corev1.Secret with a single username→password entry.
 func testSecret(name, namespace, user, password string) *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Data: map[string][]byte{
 			user: []byte(password),
 		},
@@ -53,7 +50,7 @@ func testDatabaseCmdConfirmed(name string, cidrs *[]meta.IPv4CIDR, confirmed boo
 	}
 	cap := &capturingCmd{streams: format.IOStreams{In: reader, Out: &bytes.Buffer{}, ErrOut: &bytes.Buffer{}}}
 	cmd := ServiceCmd{
-		resourceCmd:  resourceCmd{Name: name},
+		Name:         name,
 		AllowedCidrs: cidrs,
 		WaitTimeout:  0,
 		runCommand: func(c *exec.Cmd) error {

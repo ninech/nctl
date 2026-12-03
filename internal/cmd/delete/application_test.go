@@ -112,10 +112,8 @@ func TestApplication(t *testing.T) {
 			testObjects: func() []testObject {
 				appOne := dummyApp("dev", project)
 				egressOne := &networking.StaticEgress{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "name-should-not-matter",
-						Namespace: project,
-					},
+					Name:      "name-should-not-matter",
+					Namespace: project,
 					Spec: networking.StaticEgressSpec{
 						ForProvider: networking.StaticEgressParameters{
 							Target: meta.LocalTypedReference{
@@ -146,12 +144,10 @@ func TestApplication(t *testing.T) {
 			t.Parallel()
 			out := &bytes.Buffer{}
 			cmd := applicationCmd{
-				ResourceCmd: ResourceCmd{
-					Writer: format.NewWriter(out, out),
-					Force:  true,
-					Wait:   false,
-					Name:   testCase.name,
-				},
+				Writer: format.NewWriter(out, out),
+				Force:  true,
+				Wait:   false,
+				Name:   testCase.name,
 			}
 
 			apiClient := testutil.SetupClient(t,
@@ -200,15 +196,11 @@ func TestApplication(t *testing.T) {
 
 func dummyApp(name, namespace string) *apps.Application {
 	return &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: apps.SchemeGroupVersion.String(),
-			Kind:       apps.ApplicationKind,
-		},
-		Spec: apps.ApplicationSpec{},
+		Name:       name,
+		Namespace:  namespace,
+		APIVersion: apps.SchemeGroupVersion.String(),
+		Kind:       apps.ApplicationKind,
+		Spec:       apps.ApplicationSpec{},
 	}
 }
 

@@ -9,7 +9,6 @@ import (
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/internal/testutil"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -110,7 +109,7 @@ func TestPostgres(t *testing.T) {
 					machineType: machineType("nine-db-prod-m"),
 				},
 			},
-			get:         postgresCmd{ServiceCmd{ResourceCmd: ResourceCmd{Name: "test1"}}},
+			get:         postgresCmd{ServiceCmd{Name: "test1"}},
 			wantContain: []string{"test1", "nine-db-prod-s"},
 			wantLines:   2,
 		},
@@ -128,7 +127,7 @@ func TestPostgres(t *testing.T) {
 					machineType: machineType("nine-db-prod-m"),
 				},
 			},
-			get:         postgresCmd{ServiceCmd{ResourceCmd: ResourceCmd{Name: "test2"}, PrintPassword: true}},
+			get:         postgresCmd{ServiceCmd{Name: "test2", PrintPassword: true}},
 			wantContain: []string{"test2-topsecret"},
 			wantLines:   1, // no header in this case
 		},
@@ -142,11 +141,9 @@ func TestPostgres(t *testing.T) {
 				created := testutil.Postgres(instance.name, instance.project, "nine-es34")
 				created.Spec.ForProvider.MachineType = instance.machineType
 				objects = append(objects, created, &corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      created.GetWriteConnectionSecretToReference().Name,
-						Namespace: created.GetWriteConnectionSecretToReference().Namespace,
-					},
-					Data: map[string][]byte{storage.PostgresUser: []byte(created.GetWriteConnectionSecretToReference().Name + "-topsecret")},
+					Name:      created.GetWriteConnectionSecretToReference().Name,
+					Namespace: created.GetWriteConnectionSecretToReference().Namespace,
+					Data:      map[string][]byte{storage.PostgresUser: []byte(created.GetWriteConnectionSecretToReference().Name + "-topsecret")},
 				})
 			}
 			apiClient := testutil.SetupClient(

@@ -7,7 +7,6 @@ import (
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	networking "github.com/ninech/apis/networking/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type staticEgressCmd struct {
@@ -17,10 +16,8 @@ type staticEgressCmd struct {
 
 func (cmd *staticEgressCmd) Run(ctx context.Context, client *api.Client) error {
 	staticEgress := &networking.StaticEgress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	return cmd.newUpdater(client, staticEgress, networking.StaticEgressKind, func(current resource.Managed) error {

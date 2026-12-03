@@ -16,13 +16,11 @@ func TestPostgresDatabase(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := postgresDatabaseCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	postgresDatabase := testutil.PostgresDatabase("test", testutil.DefaultProject, "nine-es34")

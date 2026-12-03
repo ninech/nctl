@@ -49,10 +49,8 @@ func groupVersion() string {
 
 func NewExtension(organization string) *Extension {
 	return &Extension{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       extensionKind,
-			APIVersion: groupVersion(),
-		},
+		Kind:         extensionKind,
+		APIVersion:   groupVersion(),
 		Organization: organization,
 	}
 }

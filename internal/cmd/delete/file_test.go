@@ -12,14 +12,13 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestFromFile(t *testing.T) {
 	t.Parallel()
 	is := require.New(t)
 
-	asa := &iam.APIServiceAccount{ObjectMeta: metav1.ObjectMeta{Name: "asa", Namespace: testutil.DefaultProject}}
+	asa := &iam.APIServiceAccount{Name: "asa", Namespace: testutil.DefaultProject}
 	apiClient := testutil.SetupClient(t, testutil.WithObjects(asa))
 
 	path := filepath.Join(t.TempDir(), "manifest.yaml")

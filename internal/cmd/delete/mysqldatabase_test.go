@@ -16,13 +16,11 @@ func TestMySQLDatabase(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := mysqlDatabaseCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	mysqlDatabase := testutil.MySQLDatabase("test", testutil.DefaultProject, "nine-es34")

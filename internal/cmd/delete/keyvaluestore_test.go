@@ -16,13 +16,11 @@ func TestKeyValueStore(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := keyValueStoreCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	keyValueStore := testutil.KeyValueStore("test", testutil.DefaultProject, "nine-es34")

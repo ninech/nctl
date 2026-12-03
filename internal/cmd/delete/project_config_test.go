@@ -10,7 +10,6 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestProjectConfig(t *testing.T) {
@@ -18,11 +17,9 @@ func TestProjectConfig(t *testing.T) {
 	project := "some-project"
 
 	cfg := &apps.ProjectConfig{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      project,
-			Namespace: project,
-		},
-		Spec: apps.ProjectConfigSpec{},
+		Name:      project,
+		Namespace: project,
+		Spec:      apps.ProjectConfigSpec{},
 	}
 
 	out := &bytes.Buffer{}

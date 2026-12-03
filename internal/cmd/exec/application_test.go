@@ -14,7 +14,6 @@ import (
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -373,7 +372,7 @@ func TestApplicationReplicaSelection(t *testing.T) {
 				testutil.WithDefaultProject(project),
 			)
 
-			cmd := applicationCmd{resourceCmd: resourceCmd{Name: testCase.application}}
+			cmd := applicationCmd{Name: testCase.application}
 			replica, buildType, err := cmd.getReplica(t.Context(), apiClient)
 			if testCase.expectError {
 				is.Error(err)
@@ -393,12 +392,10 @@ func newRelease(
 	isDockerfileBuild bool,
 ) apps.Release {
 	return apps.Release{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      fmt.Sprintf("test-%s", uuid.New().String()),
-			Namespace: project,
-			Labels: map[string]string{
-				application.ApplicationNameLabel: appName,
-			},
+		Name:      fmt.Sprintf("test-%s", uuid.New().String()),
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: appName,
 		},
 		Spec: apps.ReleaseSpec{
 			ForProvider: apps.ReleaseParameters{

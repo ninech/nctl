@@ -11,7 +11,6 @@ import (
 	networking "github.com/ninech/apis/networking/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 )
 
@@ -60,10 +59,8 @@ func (cmd *staticEgressCmd) newStaticEgress(namespace string) (*networking.Stati
 	name := getName(cmd.Name)
 
 	return &networking.StaticEgress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: networking.StaticEgressSpec{
 			ResourceSpec: runtimev1.ResourceSpec{},
 			ForProvider: networking.StaticEgressParameters{
@@ -78,13 +75,13 @@ func (cmd *staticEgressCmd) target() (meta.LocalTypedReference, error) {
 	switch {
 	case cmd.Application != "":
 		return meta.LocalTypedReference{
-			LocalReference: meta.LocalReference{Name: cmd.Application},
-			GroupKind:      metav1.GroupKind{Group: apps.Group, Kind: apps.ApplicationKind},
+			Name:  cmd.Application,
+			Group: apps.Group, Kind: apps.ApplicationKind,
 		}, nil
 	case cmd.Cluster != "":
 		return meta.LocalTypedReference{
-			LocalReference: meta.LocalReference{Name: cmd.Cluster},
-			GroupKind:      metav1.GroupKind{Group: infrastructure.Group, Kind: infrastructure.KubernetesClusterKind},
+			Name:  cmd.Cluster,
+			Group: infrastructure.Group, Kind: infrastructure.KubernetesClusterKind,
 		}, nil
 	default:
 		return meta.LocalTypedReference{}, fmt.Errorf("missing static egress target")

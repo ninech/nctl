@@ -11,10 +11,8 @@ import (
 
 func StaticEgress(name, project, appName string) *networking.StaticEgress {
 	return &networking.StaticEgress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: networking.StaticEgressSpec{
 			ResourceSpec: runtimev1.ResourceSpec{},
 			ForProvider: networking.StaticEgressParameters{
@@ -34,10 +32,8 @@ func StaticEgress(name, project, appName string) *networking.StaticEgress {
 
 func StaticEgressForCluster(name, project, clusterName string) *networking.StaticEgress {
 	return &networking.StaticEgress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: project,
-		},
+		Name:      name,
+		Namespace: project,
 		Spec: networking.StaticEgressSpec{
 			ResourceSpec: runtimev1.ResourceSpec{},
 			ForProvider: networking.StaticEgressParameters{

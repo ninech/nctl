@@ -9,7 +9,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -176,11 +175,9 @@ func TestKeyValueStore(t *testing.T) {
 				created.Status.AtProvider.FQDN = instance.name + ".example.com"
 				objects = append(objects, created)
 				objects = append(objects, &corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      created.GetWriteConnectionSecretToReference().Name,
-						Namespace: created.GetWriteConnectionSecretToReference().Namespace,
-					},
-					Data: map[string][]byte{storage.KeyValueStoreUser: []byte(created.GetWriteConnectionSecretToReference().Name + "-topsecret")},
+					Name:      created.GetWriteConnectionSecretToReference().Name,
+					Namespace: created.GetWriteConnectionSecretToReference().Namespace,
+					Data:      map[string][]byte{storage.KeyValueStoreUser: []byte(created.GetWriteConnectionSecretToReference().Name + "-topsecret")},
 				})
 			}
 			apiClient := testutil.SetupClient(

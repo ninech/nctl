@@ -10,17 +10,14 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestDeleter(t *testing.T) {
 	t.Parallel()
 	asa := &iam.APIServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test",
-			Namespace: testutil.DefaultProject,
-		},
-		Spec: iam.APIServiceAccountSpec{},
+		Name:      "test",
+		Namespace: testutil.DefaultProject,
+		Spec:      iam.APIServiceAccountSpec{},
 	}
 	apiClient := testutil.SetupClient(t,
 		testutil.WithObjects(asa),

@@ -3,7 +3,6 @@ package create
 import (
 	"context"
 
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 
 	runtimev1 "github.com/crossplane/crossplane-runtime/apis/common/v1"
@@ -65,10 +64,8 @@ func (cmd *postgresCmd) newPostgres(namespace string) (*storage.Postgres, error)
 	}
 
 	postgres := &storage.Postgres{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: storage.PostgresSpec{
 			ResourceSpec: runtimev1.ResourceSpec{
 				WriteConnectionSecretToReference: &runtimev1.SecretReference{

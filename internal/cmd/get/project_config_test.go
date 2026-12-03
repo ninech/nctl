@@ -26,10 +26,8 @@ func TestProjectConfigs(t *testing.T) {
 	}{
 		"get configs for all projects": {
 			get: &Cmd{
-				output: output{
-					Format:      full,
-					AllProjects: true,
-				},
+				Format:      full,
+				AllProjects: true,
 			},
 			project: "ns-1",
 			createdConfigs: []client.Object{
@@ -42,9 +40,7 @@ func TestProjectConfigs(t *testing.T) {
 		},
 		"get config for current project": {
 			get: &Cmd{
-				output: output{
-					Format: full,
-				},
+				Format: full,
 			},
 			project: "ns-2",
 			createdConfigs: []client.Object{
@@ -59,26 +55,20 @@ func TestProjectConfigs(t *testing.T) {
 		},
 		"no configs existing": {
 			get: &Cmd{
-				output: output{
-					Format: full,
-				},
+				Format: full,
 			},
 			project:       "ns-3",
 			errorContains: []string{`no "ProjectConfigs" found`, `Project: ns-3`},
 		},
 		"sensitive env var is masked": {
 			get: &Cmd{
-				output: output{
-					Format: full,
-				},
+				Format: full,
 			},
 			project: "ns-4",
 			createdConfigs: []client.Object{
 				&apps.ProjectConfig{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "ns-4",
-						Namespace: "ns-4",
-					},
+					Name:      "ns-4",
+					Namespace: "ns-4",
 					Spec: apps.ProjectConfigSpec{
 						ForProvider: apps.ProjectConfigParameters{
 							Config: apps.Config{
@@ -94,17 +84,13 @@ func TestProjectConfigs(t *testing.T) {
 		},
 		"non-sensitive env var is shown": {
 			get: &Cmd{
-				output: output{
-					Format: full,
-				},
+				Format: full,
 			},
 			project: "ns-5",
 			createdConfigs: []client.Object{
 				&apps.ProjectConfig{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "ns-5",
-						Namespace: "ns-5",
-					},
+					Name:      "ns-5",
+					Namespace: "ns-5",
 					Spec: apps.ProjectConfigSpec{
 						ForProvider: apps.ProjectConfigParameters{
 							Config: apps.Config{
@@ -162,11 +148,9 @@ func fakeProjectConfig(
 	name, namespace string,
 ) *apps.ProjectConfig {
 	return &apps.ProjectConfig{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:              name,
-			Namespace:         namespace,
-			CreationTimestamp: metav1.NewTime(defaultCreationTime.Add(creationTimeOffset)),
-		},
+		Name:              name,
+		Namespace:         namespace,
+		CreationTimestamp: metav1.NewTime(defaultCreationTime.Add(creationTimeOffset)),
 		Spec: apps.ProjectConfigSpec{
 			ForProvider: apps.ProjectConfigParameters{
 				Config: apps.Config{

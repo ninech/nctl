@@ -17,13 +17,11 @@ func TestCloudVM(t *testing.T) {
 	t.Parallel()
 	out := &bytes.Buffer{}
 	cmd := cloudVMCmd{
-		ResourceCmd: ResourceCmd{
-			Writer:      format.NewWriter(out, out),
-			Name:        "test",
-			Force:       true,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Writer:      format.NewWriter(out, out),
+		Name:        "test",
+		Force:       true,
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 
 	cloudvm := testutil.CloudVirtualMachine("test", testutil.DefaultProject, "nine-es34", v1alpha1.VirtualMachinePowerState("on"))

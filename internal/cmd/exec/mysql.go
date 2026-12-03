@@ -11,7 +11,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 const (
@@ -43,10 +42,8 @@ func (cmd mysqlCmd) Help() string {
 
 func (cmd *mysqlCmd) Run(ctx context.Context, client *api.Client) error {
 	my := &storage.MySQL{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 	if err := client.Get(ctx, client.Name(cmd.Name), my); err != nil {
 		return fmt.Errorf("getting mysql %q: %w", cmd.Name, err)

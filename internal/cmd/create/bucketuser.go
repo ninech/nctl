@@ -9,7 +9,6 @@ import (
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/waiter"
 
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/watch"
 )
 
@@ -48,10 +47,8 @@ func (cmd *bucketUserCmd) newBucketUser(namespace string) *storage.BucketUser {
 	name := getName(cmd.Name)
 
 	bucketUser := &storage.BucketUser{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 		Spec: storage.BucketUserSpec{
 			ResourceSpec: runtimev1.ResourceSpec{
 				WriteConnectionSecretToReference: &runtimev1.SecretReference{

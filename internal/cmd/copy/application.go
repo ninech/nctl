@@ -54,11 +54,9 @@ func (cmd *applicationCmd) newCopy(
 		return nil, err
 	}
 	newApp := &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      getName(cmd.TargetName),
-			Namespace: cmd.targetNamespace(client),
-		},
-		Spec: oldApp.Spec,
+		Name:      getName(cmd.TargetName),
+		Namespace: cmd.targetNamespace(client),
+		Spec:      oldApp.Spec,
 	}
 	newApp.Spec.ForProvider.Paused = !cmd.Start
 	if !cmd.CopyHosts {
@@ -111,11 +109,9 @@ func (cmd *applicationCmd) copyGitAuth(
 		return err
 	}
 	newSecret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      gitinfo.AuthSecretName(newApp),
-			Namespace: newApp.Namespace,
-		},
-		Data: secret.Data,
+		Name:      gitinfo.AuthSecretName(newApp),
+		Namespace: newApp.Namespace,
+		Data:      secret.Data,
 	}
 	if err := client.Create(ctx, newSecret); err != nil {
 		if !kerrors.IsAlreadyExists(err) {
@@ -140,10 +136,8 @@ func (cmd *applicationCmd) copyStaticEgress(
 	}
 
 	newEgress := &networking.StaticEgress{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      newApp.Name,
-			Namespace: newApp.Namespace,
-		},
+		Name:      newApp.Name,
+		Namespace: newApp.Namespace,
 		Spec: networking.StaticEgressSpec{
 			ForProvider: networking.StaticEgressParameters{
 				Target: meta.LocalTypedReference{

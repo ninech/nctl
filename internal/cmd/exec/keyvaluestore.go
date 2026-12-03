@@ -9,7 +9,6 @@ import (
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/cli"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 const kvsPort = "6379"
@@ -31,10 +30,8 @@ func (cmd kvsCmd) Help() string {
 
 func (cmd *kvsCmd) Run(ctx context.Context, client *api.Client) error {
 	kvs := &storage.KeyValueStore{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 	if err := client.Get(ctx, client.Name(cmd.Name), kvs); err != nil {
 		return fmt.Errorf("getting keyvaluestore %q: %w", cmd.Name, err)

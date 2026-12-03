@@ -17,7 +17,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 )
@@ -40,7 +39,7 @@ func TestEdit(t *testing.T) {
 		"command named after the resource": {
 			command: "application",
 			resource: &apps.Application{
-				ObjectMeta: metav1.ObjectMeta{Name: "app", Namespace: "default"},
+				Name: "app", Namespace: "default",
 			},
 			cmd: resourceCmd{
 				Name: "app",
@@ -49,7 +48,7 @@ func TestEdit(t *testing.T) {
 		"command hyphenating the name of the resource": {
 			command: "project-config",
 			resource: &apps.ProjectConfig{
-				ObjectMeta: metav1.ObjectMeta{Name: "cfg", Namespace: "default"},
+				Name: "cfg", Namespace: "default",
 			},
 			cmd: resourceCmd{
 				Name: "cfg",
@@ -58,7 +57,7 @@ func TestEdit(t *testing.T) {
 		"alias of a command hyphenating the name of the resource": {
 			command: "config",
 			resource: &apps.ProjectConfig{
-				ObjectMeta: metav1.ObjectMeta{Name: "cfg", Namespace: "default"},
+				Name: "cfg", Namespace: "default",
 			},
 			cmd: resourceCmd{
 				Name: "cfg",
@@ -67,7 +66,7 @@ func TestEdit(t *testing.T) {
 		"command declaring the resource it acts on": {
 			command: "vcluster",
 			resource: &infrastructure.KubernetesCluster{
-				ObjectMeta: metav1.ObjectMeta{Name: "cluster", Namespace: "default"},
+				Name: "cluster", Namespace: "default",
 			},
 			cmd: resourceCmd{
 				Name: "cluster",

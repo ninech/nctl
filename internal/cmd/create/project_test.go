@@ -24,11 +24,9 @@ func TestProjects(t *testing.T) {
 	)
 
 	cmd := projectCmd{
-		ResourceCmd: ResourceCmd{
-			Name:        projectName,
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Name:        projectName,
+		Wait:        false,
+		WaitTimeout: time.Second,
 		DisplayName: "Some Display Name",
 	}
 
@@ -57,11 +55,9 @@ func TestProjectsConfigErrors(t *testing.T) {
 	is := require.New(t)
 	apiClient := testutil.SetupClient(t)
 	cmd := projectCmd{
-		ResourceCmd: ResourceCmd{
-			Name:        "testproject",
-			Wait:        false,
-			WaitTimeout: time.Second,
-		},
+		Name:        "testproject",
+		Wait:        false,
+		WaitTimeout: time.Second,
 	}
 	// there is no kubeconfig so we expect to fail
 	is.Error(cmd.Run(t.Context(), apiClient))

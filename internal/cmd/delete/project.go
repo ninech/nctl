@@ -6,7 +6,6 @@ import (
 
 	management "github.com/ninech/apis/management/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type projectCmd struct {
@@ -24,10 +23,8 @@ func (cmd *projectCmd) Run(ctx context.Context, client *api.Client) error {
 
 	d := cmd.newDeleter(
 		&management.Project{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      cmd.Name,
-				Namespace: org,
-			},
+			Name:      cmd.Name,
+			Namespace: org,
 		},
 		management.ProjectKind,
 		prompt(projectDeletePrompt(org)),

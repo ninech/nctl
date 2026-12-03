@@ -30,7 +30,7 @@ func TestOptionalSSHKeysFlagsSet(t *testing.T) {
 
 	is.False(DatabaseSSHKeysFlags{}.SSHKeysSet())
 	is.False(DatabaseSSHKeysFlags{
-		OptionalSSHKeysFlags: OptionalSSHKeysFlags{SSHKeysFromFiles: []*os.File{nil}},
+		SSHKeysFromFiles: []*os.File{nil},
 	}.SSHKeysSet())
 	is.True(DatabaseSSHKeysFlags{SSHKeysFile: os.Stdin}.SSHKeysSet())
 }
@@ -114,9 +114,9 @@ func TestCloudVMRescueNilKeyFileKeepsKeys(t *testing.T) {
 	}
 
 	out := &bytes.Buffer{}
-	cmd := cloudVMCmd{}
-	cmd.Writer = format.NewWriter(out, out)
-	cmd.SSHKeysFromFiles = []*os.File{nil}
+	cmd := cloudVMCmd{
+		Writer:           format.NewWriter(out, out),
+		SSHKeysFromFiles: []*os.File{nil}}
 
 	is.NoError(cmd.applyUpdates(cloudVM))
 	is.Equal(

@@ -11,7 +11,6 @@ import (
 	"github.com/ninech/nctl/internal/application"
 	corev1 "k8s.io/api/core/v1"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtimeclient "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -24,10 +23,8 @@ func (app *applicationCmd) Run(ctx context.Context, client *api.Client) error {
 	defer cancel()
 
 	a := &apps.Application{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      app.Name,
-			Namespace: client.Project,
-		},
+		Name:      app.Name,
+		Namespace: client.Project,
 	}
 	gitAuthSecrets, err := findGitAuthSecrets(ctx, client, a)
 	if err != nil {
@@ -72,10 +69,8 @@ func findGitAuthSecrets(ctx context.Context, client *api.Client, a *apps.Applica
 	// we always add the default secret which we create if git credentials
 	// have been given
 	gitAuthSecrets := []corev1.Secret{{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      gitinfo.AuthSecretName(a),
-			Namespace: a.Namespace,
-		},
+		Name:      gitinfo.AuthSecretName(a),
+		Namespace: a.Namespace,
 	}}
 	// we need to check if a different nctl created secret is referenced as well
 	if err := client.Get(ctx, api.ObjectName(a), a); err != nil {
@@ -89,10 +84,8 @@ func findGitAuthSecrets(ctx context.Context, client *api.Client, a *apps.Applica
 		gitAuthSecrets = append(
 			gitAuthSecrets,
 			corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      a.Spec.ForProvider.Git.Auth.FromSecret.Name,
-					Namespace: a.Namespace,
-				},
+				Name:      a.Spec.ForProvider.Git.Auth.FromSecret.Name,
+				Namespace: a.Namespace,
 			},
 		)
 	}

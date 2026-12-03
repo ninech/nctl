@@ -170,10 +170,10 @@ func TestCreateLocationFallback(t *testing.T) {
 			}
 
 			denied := 0
-			cmd := mySQLCmd{Location: tt.location}
-			cmd.Name = "test-mysql"
-			cmd.Wait = false
-			cmd.WaitTimeout = time.Second
+			cmd := mySQLCmd{Location: tt.location,
+				Name:        "test-mysql",
+				Wait:        false,
+				WaitTimeout: time.Second}
 
 			apiClient := testutil.SetupClient(t, testutil.WithInterceptorFuncs(interceptor.Funcs{
 				Create: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.CreateOption) error {
@@ -194,7 +194,7 @@ func TestCreateLocationFallback(t *testing.T) {
 			}
 
 			created := &storage.MySQL{
-				ObjectMeta: metav1.ObjectMeta{Name: cmd.Name, Namespace: apiClient.Project},
+				Name: cmd.Name, Namespace: apiClient.Project,
 			}
 			if err := apiClient.Get(t.Context(), api.ObjectName(created), created); err != nil {
 				t.Fatalf("expected mysql to exist, got: %s", err)

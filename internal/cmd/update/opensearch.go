@@ -10,7 +10,6 @@ import (
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/flag"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type openSearchCmd struct {
@@ -27,10 +26,8 @@ type openSearchCmd struct {
 
 func (cmd *openSearchCmd) Run(ctx context.Context, client *api.Client) error {
 	openSearch := &storage.OpenSearch{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	return cmd.newUpdater(client, openSearch, storage.OpenSearchKind, func(current resource.Managed) error {

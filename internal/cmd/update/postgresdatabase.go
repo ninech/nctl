@@ -21,10 +21,8 @@ type postgresDatabaseCmd struct {
 
 func (cmd *postgresDatabaseCmd) Run(ctx context.Context, client *api.Client) error {
 	postgresDatabase := &storage.PostgresDatabase{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 
 	upd := cmd.newUpdater(client, postgresDatabase, storage.PostgresDatabaseKind, func(current resource.Managed) error {

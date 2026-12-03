@@ -10,7 +10,6 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 const (
@@ -42,10 +41,8 @@ func (cmd postgresCmd) Help() string {
 
 func (cmd *postgresCmd) Run(ctx context.Context, client *api.Client) error {
 	pg := &storage.Postgres{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      cmd.Name,
-			Namespace: client.Project,
-		},
+		Name:      cmd.Name,
+		Namespace: client.Project,
 	}
 	if err := client.Get(ctx, client.Name(cmd.Name), pg); err != nil {
 		return fmt.Errorf("getting postgres %q: %w", cmd.Name, err)

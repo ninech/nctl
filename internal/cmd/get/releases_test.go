@@ -209,12 +209,10 @@ func newRelease(
 		// we are using offset arg here - we need to make sure
 		// that we have the desired order inside the Releases collection.
 		CreationTimestampNano: defaultCreationTime.UnixNano() + creationTimeNanoOffset,
-		ObjectMeta: metav1.ObjectMeta{
-			Name:              name,
-			Namespace:         project,
-			Labels:            map[string]string{application.ApplicationNameLabel: appName},
-			CreationTimestamp: metav1.NewTime(defaultCreationTime.Add(creationTimeOffset)),
-		},
+		Name:                  name,
+		Namespace:             project,
+		Labels:                map[string]string{application.ApplicationNameLabel: appName},
+		CreationTimestamp:     metav1.NewTime(defaultCreationTime.Add(creationTimeOffset)),
 		Spec: apps.ReleaseSpec{
 			ResourceSpec: runtimev1.ResourceSpec{
 				ProviderConfigReference: &runtimev1.Reference{Name: providerName},

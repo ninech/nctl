@@ -7,7 +7,6 @@ import (
 	management "github.com/ninech/apis/management/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/waiter"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 type projectCmd struct {
@@ -42,14 +41,10 @@ func (cmd *projectCmd) Run(ctx context.Context, client *api.Client) error {
 
 func newProject(name, project, displayName string) *management.Project {
 	return &management.Project{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      getName(name),
-			Namespace: project,
-		},
-		TypeMeta: metav1.TypeMeta{
-			Kind:       management.ProjectKind,
-			APIVersion: management.SchemeGroupVersion.String(),
-		},
+		Name:       getName(name),
+		Namespace:  project,
+		Kind:       management.ProjectKind,
+		APIVersion: management.SchemeGroupVersion.String(),
 		Spec: management.ProjectSpec{
 			DisplayName: displayName,
 		},

@@ -16,7 +16,6 @@ import (
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/watch"
@@ -349,8 +348,8 @@ func credentialsClient(t *testing.T, controller *fakeRotationController, objects
 func connectionSecret(mg resource.Managed) *corev1.Secret {
 	ref := mg.GetWriteConnectionSecretToReference()
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: ref.Name, Namespace: ref.Namespace},
-		Data:       map[string][]byte{"password": []byte("old")},
+		Name: ref.Name, Namespace: ref.Namespace,
+		Data: map[string][]byte{"password": []byte("old")},
 	}
 }
 
