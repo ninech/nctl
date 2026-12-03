@@ -3,6 +3,7 @@ package auth
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -16,6 +17,7 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
+	"github.com/zalando/go-keyring"
 	"golang.org/x/oauth2"
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
@@ -295,4 +297,40 @@ func loadExecConfig(t *testing.T) *clientcmdapi.ExecConfig {
 	require.NotNil(t, authInfo.Exec)
 
 	return authInfo.Exec
+}
+
+// Logging out must not fail on a machine without a keyring, as nctl can not use
+// credentials in a keyring it can not reach. See https://github.com/ninech/nctl/issues/514.
+func TestLogoutWithoutKeyring(t *testing.T) {
+	tests := map[string]clientcmdapi.Config{
+		"oidc": {},
+		"client credentials": {
+			Clusters: map[string]*clientcmdapi.Cluster{testAPIHost: {Server: "https://" + testAPIHost}},
+			Contexts: map[string]*clientcmdapi.Context{testAPIHost: {Cluster: testAPIHost, AuthInfo: testAPIHost}},
+			AuthInfos: map[string]*clientcmdapi.AuthInfo{testAPIHost: {Exec: &clientcmdapi.ExecConfig{
+				Args: []string{CmdName, ClientCredentialsCmdName, api.ClientIDArg + "id", api.TokenURLArg + "https://token.example.org"},
+			}}},
+		},
+	}
+	for name, config := range tests {
+		t.Run(name, func(t *testing.T) {
+			is := require.New(t)
+			t.Setenv("HOME", t.TempDir())
+			t.Setenv("XDG_CONFIG_HOME", "")
+			keyring.MockInitWithError(errors.New("the name is not activatable"))
+			t.Cleanup(keyring.MockInit)
+			is.NoError(clientcmd.WriteToFile(config, useKubeconfig(t)))
+
+			out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
+			logout := &LogoutCmd{
+				Writer:    format.NewWriter(out, errOut),
+				APIURL:    "https://" + testAPIHost,
+				IssuerURL: "https://issuer.example.org",
+				ClientID:  "client",
+			}
+			is.NoError(logout.Run(t.Context(), api.KeyringCredentials{}))
+			is.Contains(out.String(), "already logged out")
+			is.Contains(errOut.String(), "keyring")
+		})
+	}
 }

@@ -97,8 +97,7 @@ func (l *LogoutCmd) logoutKubeconfigClientSecret(configAccess clientcmd.ConfigAc
 // logoutClientCredentials removes the client secret of args from secrets.
 func (l *LogoutCmd) logoutClientCredentials(ctx context.Context, args api.ExecArgs, secrets api.SecretStore) error {
 	if err := secrets.Delete(ctx, api.ClientSecretKey(args.ClientID, args.TokenURL)); err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			l.Failuref("🤔", "seems like you are already logged out from %s", l.APIURL)
+		if l.alreadyLoggedOut(err) {
 			return nil
 		}
 		return fmt.Errorf("removing the client secret: %w", err)
@@ -116,8 +115,7 @@ func (l *LogoutCmd) logoutOIDC(ctx context.Context, creds api.Credentials, login
 
 	tokens, err := cache.Find(ctx, key)
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			l.Failuref("🤔", "seems like you are already logged out from %s", l.APIURL)
+		if l.alreadyLoggedOut(err) {
 			return nil
 		}
 		return err
@@ -168,6 +166,23 @@ func (l *LogoutCmd) logoutOIDC(ctx context.Context, creds api.Credentials, login
 	l.Successf("👋", "logged out from %s", l.APIURL)
 
 	return nil
+}
+
+// alreadyLoggedOut reports whether err of reading or removing the credentials
+// means there are none, and tells the user so.
+// With the keyring unavailable, nctl can only find credentials in files.
+// It warns, as the keyring may hold some that come back once it is reachable again.
+func (l *LogoutCmd) alreadyLoggedOut(err error) bool {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+	case errors.Is(err, api.ErrKeyringUnavailable):
+		l.Warningf("credentials in the keyring were not removed: %v", err)
+	default:
+		return false
+	}
+	l.Failuref("🤔", "seems like you are already logged out from %s", l.APIURL)
+
+	return true
 }
 
 func (l *LogoutCmd) tokenGetter(creds api.Credentials) api.TokenGetter {
