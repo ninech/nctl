@@ -431,10 +431,14 @@ func (cmd *applicationCmd) warnDeprecatedBuildFlags() {
 }
 
 type buildError struct {
-	build *apps.Build
+	build    *apps.Build
+	timedOut bool
 }
 
 func (b buildError) Error() string {
+	if b.timedOut {
+		return fmt.Sprintf("timeout waiting for build, last status was %s", b.build.Status.AtProvider.BuildStatus)
+	}
 	return fmt.Sprintf("build failed with status %s", b.build.Status.AtProvider.BuildStatus)
 }
 
@@ -442,6 +446,7 @@ func (b buildError) Error() string {
 func (b buildError) Build() *apps.Build { return b.build }
 
 func waitForBuildStart(app *apps.Application) waiter.Stage {
+	var lastBuild *apps.Build
 	return waiter.Stage{
 		Kind:       strings.ToLower(apps.BuildKind),
 		ObjectList: &apps.BuildList{},
@@ -461,6 +466,7 @@ func waitForBuildStart(app *apps.Application) waiter.Stage {
 			if !ok {
 				return false, nil
 			}
+			lastBuild = build
 
 			switch build.Status.AtProvider.BuildStatus {
 			case buildStatusRunning:
@@ -472,6 +478,12 @@ func waitForBuildStart(app *apps.Application) waiter.Stage {
 			}
 
 			return false, nil
+		},
+		OnTimeout: func() error {
+			if lastBuild == nil {
+				return nil
+			}
+			return buildError{build: lastBuild, timedOut: true}
 		},
 	}
 }
@@ -491,6 +503,7 @@ func waitForBuildFinish(
 		tea.WithInput(nil),
 		tea.WithContext(ctx),
 	)
+	var lastBuild *apps.Build
 	return waiter.Stage{
 		DisableSpinner: true,
 		Kind:           strings.ToLower(apps.BuildKind),
@@ -540,6 +553,7 @@ func waitForBuildFinish(
 			if !ok {
 				return false, nil
 			}
+			lastBuild = build
 
 			switch build.Status.AtProvider.BuildStatus {
 			case buildStatusSuccess:
@@ -554,11 +568,18 @@ func waitForBuildFinish(
 
 			return false, nil
 		},
+		OnTimeout: func() error {
+			if lastBuild == nil {
+				return nil
+			}
+			return buildError{build: lastBuild, timedOut: true}
+		},
 	}
 }
 
 type releaseError struct {
-	release *apps.Release
+	release  *apps.Release
+	timedOut bool
 }
 
 func (r releaseError) Error() string {
@@ -571,6 +592,9 @@ func (r releaseError) Error() string {
 			return "deploy job of release timed out. Increase the timeout or ensure it finishes earlier."
 		}
 	}
+	if r.timedOut {
+		return fmt.Sprintf("timeout waiting for release, last status was %s", r.release.Status.AtProvider.ReleaseStatus)
+	}
 	return fmt.Sprintf("release failed with status %s", r.release.Status.AtProvider.ReleaseStatus)
 }
 
@@ -578,6 +602,7 @@ func (r releaseError) Error() string {
 func (r releaseError) Release() *apps.Release { return r.release }
 
 func waitForRelease(app *apps.Application) waiter.Stage {
+	var lastRelease *apps.Release
 	return waiter.Stage{
 		Kind:       strings.ToLower(apps.ReleaseKind),
 		ObjectList: &apps.ReleaseList{},
@@ -598,6 +623,7 @@ func waitForRelease(app *apps.Application) waiter.Stage {
 			if !ok {
 				return false, nil
 			}
+			lastRelease = release
 
 			switch release.Status.AtProvider.ReleaseStatus {
 			case releaseStatusAvailable:
@@ -607,6 +633,12 @@ func waitForRelease(app *apps.Application) waiter.Stage {
 			}
 
 			return false, nil
+		},
+		OnTimeout: func() error {
+			if lastRelease == nil {
+				return nil
+			}
+			return releaseError{release: lastRelease, timedOut: true}
 		},
 	}
 }
@@ -687,8 +719,13 @@ func (cmd *applicationCmd) printErrorDetails(
 	err error,
 ) error {
 	if buildErr, ok := errors.AsType[buildError](err); ok {
+		verb := "has failed"
+		if buildErr.timedOut {
+			verb = "did not finish in time"
+		}
 		cmd.Infof(
-			"❌", "Your build has failed with status %q. Here are the last %v lines of the log:",
+			"❌", "Your build %s with status %q. Here are the last %v lines of the log:",
+			verb,
 			buildErr.Build().Status.AtProvider.BuildStatus,
 			errorLogLines,
 		)
@@ -696,8 +733,13 @@ func (cmd *applicationCmd) printErrorDetails(
 	}
 
 	if releaseErr, ok := errors.AsType[releaseError](err); ok {
+		verb := "has failed"
+		if releaseErr.timedOut {
+			verb = "did not finish in time"
+		}
 		cmd.Infof(
-			"❌", "Your release has failed with status %q. Here are the last %v lines of the log:",
+			"❌", "Your release %s with status %q. Here are the last %v lines of the log:",
+			verb,
 			releaseErr.Release().Status.AtProvider.ReleaseStatus,
 			errorLogLines,
 		)

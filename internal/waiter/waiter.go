@@ -35,12 +35,16 @@ type Waiter struct {
 type Stage struct {
 	writer format.Writer
 
-	Kind           string
-	WaitMessage    *Message
-	DoneMessage    *Message
-	ObjectList     runtimeclient.ObjectList
-	ListOpts       []runtimeclient.ListOption
-	OnResult       ResultFunc
+	Kind        string
+	WaitMessage *Message
+	DoneMessage *Message
+	ObjectList  runtimeclient.ObjectList
+	ListOpts    []runtimeclient.ListOption
+	OnResult    ResultFunc
+	// OnTimeout, if set, is called when the wait times out. If it returns a
+	// non-nil error, that error is returned instead of the generic timeout
+	// error, e.g. to report the last known state of the watched object.
+	OnTimeout      func() error
 	spinner        *yacspin.Spinner
 	DisableSpinner bool
 	startTime      time.Time
@@ -218,6 +222,12 @@ func (w *Stage) watch(ctx context.Context, client *api.Client) error {
 				msg := "timeout waiting for %s"
 				w.spinner.StopFailMessage(format.Progressf("", msg, w.Kind))
 				_ = w.spinner.StopFail()
+
+				if w.OnTimeout != nil {
+					if err := w.OnTimeout(); err != nil {
+						return err
+					}
+				}
 
 				return fmt.Errorf(msg, w.Kind)
 			case context.Canceled:
