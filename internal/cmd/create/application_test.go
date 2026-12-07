@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -902,9 +901,6 @@ func TestApplicationBuildFail(t *testing.T) {
 	is.Equal(testutil.CountLines(buf.String()), errorLogLines)
 }
 
-// TestApplicationBuildTimeout covers a build that never reaches a terminal
-// status before the wait times out: it must still print logs, the same as an
-// outright build failure, instead of the bare timeout message it used to get.
 func TestApplicationBuildTimeout(t *testing.T) {
 	t.Parallel()
 
@@ -943,8 +939,9 @@ func TestApplicationBuildTimeout(t *testing.T) {
 
 	ctx := t.Context()
 
-	// the build is repeatedly touched, but never reaches a terminal status,
-	// so the wait for it to start has to time out while a build is known.
+	// the build reaches "running" and is then repeatedly touched, but never
+	// reaches a terminal status, so the wait for it to finish has to time
+	// out while a build with a known, non-empty status is known.
 	ticker := time.NewTicker(20 * time.Millisecond)
 	done := make(chan bool)
 	errCh := make(chan error, 1)
@@ -966,7 +963,7 @@ func TestApplicationBuildTimeout(t *testing.T) {
 				if err := client.Get(ctx, api.ObjectName(build), build); err != nil {
 					errCh <- err
 				}
-				build.Status.AtProvider.Stack = fmt.Sprintf("touch-%d", time.Now().UnixNano())
+				build.Status.AtProvider.BuildStatus = buildStatusRunning
 				if err := client.Update(ctx, build); err != nil {
 					errCh <- err
 				}
@@ -986,6 +983,117 @@ func TestApplicationBuildTimeout(t *testing.T) {
 	is.True(ok, "expected a buildError, got %T: %v", runErr, runErr)
 	is.True(buildErr.timedOut)
 	is.Equal(build.Name, buildErr.Build().Name)
+	is.Equal(buildStatusRunning, string(buildErr.Build().Status.AtProvider.BuildStatus))
+
+	is.Contains(buf.String(), logString)
+	is.Equal(testutil.CountLines(buf.String()), errorLogLines)
+}
+
+func TestApplicationReleaseTimeout(t *testing.T) {
+	t.Parallel()
+
+	is := require.New(t)
+	cmd := applicationCmd{
+		Wait:                true,
+		WaitTimeout:         time.Second,
+		Name:                "some-name",
+		SkipRepoAccessCheck: true,
+	}
+	project := testutil.DefaultProject
+
+	build := &apps.Build{
+		Name:      "any-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
+		},
+	}
+
+	release := &apps.Release{
+		Name:      "another-name",
+		Namespace: project,
+		Labels: map[string]string{
+			application.ApplicationNameLabel: cmd.Name,
+		},
+	}
+
+	client := testutil.SetupClient(t, testutil.WithObjects(build, release))
+
+	var buf bytes.Buffer
+	out, err := output.NewLogOutput(&buf, log.Mode("default"), &output.LogOutputOptions{
+		NoLabels: true, ColoredOutput: false, Timezone: time.Local,
+	})
+	is.NoError(err)
+
+	// fill our logs so we have more than errorLogLines
+	logString := "still releasing"
+	releaseLog := []string{}
+	for range errorLogLines + 30 {
+		releaseLog = append(releaseLog, logString)
+	}
+	client.Log = &log.Client{Client: log.NewFake(t, time.Now(), releaseLog...), StdOut: out}
+
+	ctx := t.Context()
+
+	// the build moves through running to success like in TestApplicationWait,
+	// but the release is kept at a non-terminal status, so the wait for it
+	// to finish has to time out while a release with a known status is known.
+	ticker := time.NewTicker(20 * time.Millisecond)
+	done := make(chan bool)
+	errCh := make(chan error, 1)
+
+	go func() {
+		for {
+			select {
+			case <-done:
+				close(errCh)
+				return
+			case <-ticker.C:
+				app := &apps.Application{
+					Name:      cmd.Name,
+					Namespace: project}
+				if err := setResourceCondition(ctx, client, app, runtimev1.ReconcileSuccess()); err != nil {
+					errCh <- err
+				}
+
+				if err := client.Get(ctx, api.ObjectName(build), build); err != nil {
+					errCh <- err
+				}
+				if build.Status.AtProvider.BuildStatus != buildStatusSuccess {
+					if build.Status.AtProvider.BuildStatus == buildStatusRunning {
+						build.Status.AtProvider.BuildStatus = buildStatusSuccess
+					} else {
+						build.Status.AtProvider.BuildStatus = buildStatusRunning
+					}
+					if err := client.Update(ctx, build); err != nil {
+						errCh <- err
+					}
+				}
+
+				if err := client.Get(ctx, api.ObjectName(release), release); err != nil {
+					errCh <- err
+				}
+				release.Status.AtProvider.ReleaseStatus = "progressing"
+				if err := client.Update(ctx, release); err != nil {
+					errCh <- err
+				}
+			}
+		}
+	}()
+
+	runErr := cmd.Run(ctx, client)
+	ticker.Stop()
+	done <- true
+	for e := range errCh {
+		t.Fatal(e)
+	}
+
+	is.Error(runErr)
+	releaseErr, ok := errors.AsType[releaseError](runErr)
+	is.True(ok, "expected a releaseError, got %T: %v", runErr, runErr)
+	is.True(releaseErr.timedOut)
+	is.Equal(release.Name, releaseErr.Release().Name)
+	is.Equal("progressing", string(releaseErr.Release().Status.AtProvider.ReleaseStatus))
 
 	is.Contains(buf.String(), logString)
 	is.Equal(testutil.CountLines(buf.String()), errorLogLines)

@@ -437,16 +437,31 @@ type buildError struct {
 
 func (b buildError) Error() string {
 	if b.timedOut {
-		return fmt.Sprintf("timeout waiting for build, last status was %s", b.build.Status.AtProvider.BuildStatus)
+		return fmt.Sprintf("timeout waiting for build, last status was %s", statusOrPending(string(b.build.Status.AtProvider.BuildStatus)))
 	}
 	return fmt.Sprintf("build failed with status %s", b.build.Status.AtProvider.BuildStatus)
+}
+
+func (b buildError) outcome() string {
+	if b.timedOut {
+		return "did not finish in time"
+	}
+	return "has failed"
 }
 
 // Build returns the build that caused the error.
 func (b buildError) Build() *apps.Build { return b.build }
 
+func statusOrPending(status string) string {
+	if status == "" {
+		return "pending"
+	}
+	return status
+}
+
+// No OnTimeout here: at this point the build commonly has no status yet,
+// so there is nothing useful to report beyond the generic timeout.
 func waitForBuildStart(app *apps.Application) waiter.Stage {
-	var lastBuild *apps.Build
 	return waiter.Stage{
 		Kind:       strings.ToLower(apps.BuildKind),
 		ObjectList: &apps.BuildList{},
@@ -466,7 +481,6 @@ func waitForBuildStart(app *apps.Application) waiter.Stage {
 			if !ok {
 				return false, nil
 			}
-			lastBuild = build
 
 			switch build.Status.AtProvider.BuildStatus {
 			case buildStatusRunning:
@@ -478,12 +492,6 @@ func waitForBuildStart(app *apps.Application) waiter.Stage {
 			}
 
 			return false, nil
-		},
-		OnTimeout: func() error {
-			if lastBuild == nil {
-				return nil
-			}
-			return buildError{build: lastBuild, timedOut: true}
 		},
 	}
 }
@@ -593,9 +601,16 @@ func (r releaseError) Error() string {
 		}
 	}
 	if r.timedOut {
-		return fmt.Sprintf("timeout waiting for release, last status was %s", r.release.Status.AtProvider.ReleaseStatus)
+		return fmt.Sprintf("timeout waiting for release, last status was %s", statusOrPending(string(r.release.Status.AtProvider.ReleaseStatus)))
 	}
 	return fmt.Sprintf("release failed with status %s", r.release.Status.AtProvider.ReleaseStatus)
+}
+
+func (r releaseError) outcome() string {
+	if r.timedOut {
+		return "did not finish in time"
+	}
+	return "has failed"
 }
 
 // Release returns the release that caused the error.
@@ -719,28 +734,20 @@ func (cmd *applicationCmd) printErrorDetails(
 	err error,
 ) error {
 	if buildErr, ok := errors.AsType[buildError](err); ok {
-		verb := "has failed"
-		if buildErr.timedOut {
-			verb = "did not finish in time"
-		}
 		cmd.Infof(
 			"❌", "Your build %s with status %q. Here are the last %v lines of the log:",
-			verb,
-			buildErr.Build().Status.AtProvider.BuildStatus,
+			buildErr.outcome(),
+			statusOrPending(string(buildErr.Build().Status.AtProvider.BuildStatus)),
 			errorLogLines,
 		)
 		return printBuildLogs(ctx, client, buildErr.Build())
 	}
 
 	if releaseErr, ok := errors.AsType[releaseError](err); ok {
-		verb := "has failed"
-		if releaseErr.timedOut {
-			verb = "did not finish in time"
-		}
 		cmd.Infof(
 			"❌", "Your release %s with status %q. Here are the last %v lines of the log:",
-			verb,
-			releaseErr.Release().Status.AtProvider.ReleaseStatus,
+			releaseErr.outcome(),
+			statusOrPending(string(releaseErr.Release().Status.AtProvider.ReleaseStatus)),
 			errorLogLines,
 		)
 		return printReleaseLogs(ctx, client, releaseErr.Release())
