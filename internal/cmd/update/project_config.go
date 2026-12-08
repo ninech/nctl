@@ -12,8 +12,8 @@ import (
 	"github.com/ninech/nctl/internal/format"
 )
 
-// all fields need to be pointers so we can detect if they have been set by
-// the user.
+// Fields whose zero value is a valid input are pointers, to detect whether
+// the user set them.
 type configCmd struct {
 	format.Writer `hidden:""`
 	Size          *string           `help:"Size of the app."`
