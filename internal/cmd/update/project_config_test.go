@@ -1,12 +1,15 @@
 package update
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
 	"github.com/alecthomas/kong"
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
+	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
 	"k8s.io/utils/ptr"
@@ -143,4 +146,62 @@ func TestProjectConfigFlags(t *testing.T) {
 	is.NoError(err)
 
 	is.NotNil(emptyFlags.Env)
+}
+
+// TestUpdateConfigLabels ensures --label works on update config, which does
+// not embed [ResourceCmd].
+func TestUpdateConfigLabels(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		existing   map[string]string
+		args       []string
+		want       map[string]string
+		wantOutput string
+	}{
+		"add label": {
+			args:       []string{"--label", "review-app=true"},
+			want:       map[string]string{"review-app": "true"},
+			wantOutput: "updated",
+		},
+		"set and remove": {
+			existing:   map[string]string{"a": "1", "c": "3"},
+			args:       []string{"--label", "b=2", "--label", "a-"},
+			want:       map[string]string{"b": "2", "c": "3"},
+			wantOutput: "updated",
+		},
+		"no change": {
+			existing:   map[string]string{"a": "1"},
+			args:       []string{"--label", "a=1"},
+			want:       map[string]string{"a": "1"},
+			wantOutput: "no changes",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			is := require.New(t)
+
+			apiClient := testutil.SetupClient(t)
+			existing := &apps.ProjectConfig{
+				Name:      apiClient.Project,
+				Namespace: apiClient.Project,
+				Labels:    tc.existing,
+			}
+			is.NoError(apiClient.Create(t.Context(), existing))
+
+			vars, err := application.KongVars()
+			is.NoError(err)
+			out := &bytes.Buffer{}
+			var cmd configCmd
+			_, err = kong.Must(&cmd, vars, testutil.KongStreams(format.IOStreams{Out: out, ErrOut: out})).
+				Parse(tc.args)
+			is.NoError(err)
+			is.NoError(cmd.Run(t.Context(), apiClient))
+			is.Contains(out.String(), tc.wantOutput)
+
+			updated := &apps.ProjectConfig{}
+			is.NoError(apiClient.Get(t.Context(), api.ObjectName(existing), updated))
+			is.Equal(tc.want, updated.GetLabels())
+		})
+	}
 }

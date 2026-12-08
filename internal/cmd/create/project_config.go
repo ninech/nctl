@@ -13,8 +13,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// all fields need to be pointers so we can detect if they have been set by
-// the user.
+// Fields whose zero value is a valid input are pointers, to detect whether the user set them.
 type configCmd struct {
 	format.Writer `hidden:""`
 	Size          string             `help:"Size of the application."`
@@ -23,7 +22,7 @@ type configCmd struct {
 	Env           *map[string]string `help:"Environment variables which are passed to the application at runtime."`
 	BasicAuth     *bool              `help:"Enable/Disable basic authentication for applications."`
 	DeployJob     deployJob          `embed:"" prefix:"deploy-job-"`
-	Labels        flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times. Labels can be used to filter resources with \"get --selector\"."`
+	Labels        flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times."`
 }
 
 func (cmd *configCmd) newCreator(

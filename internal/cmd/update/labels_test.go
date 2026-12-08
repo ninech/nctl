@@ -5,10 +5,8 @@ import (
 	"testing"
 
 	"github.com/alecthomas/kong"
-	apps "github.com/ninech/apis/apps/v1alpha1"
 	storage "github.com/ninech/apis/storage/v1alpha1"
 	"github.com/ninech/nctl/api"
-	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
@@ -91,53 +89,6 @@ func TestUpdateInvalidLabelFlag(t *testing.T) {
 			_, err := kong.Must(&cmd, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).
 				Parse([]string{"name", "--label", arg})
 			require.Error(t, err)
-		})
-	}
-}
-
-// TestUpdateConfigLabels ensures --label works on update config, which does
-// not embed [ResourceCmd].
-func TestUpdateConfigLabels(t *testing.T) {
-	t.Parallel()
-
-	for name, tc := range map[string]struct {
-		existing map[string]string
-		args     []string
-		want     map[string]string
-	}{
-		"add label": {
-			args: []string{"--label", "review-app=true"},
-			want: map[string]string{"review-app": "true"},
-		},
-		"set and remove": {
-			existing: map[string]string{"a": "1", "c": "3"},
-			args:     []string{"--label", "b=2", "--label", "a-"},
-			want:     map[string]string{"b": "2", "c": "3"},
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			is := require.New(t)
-
-			apiClient := testutil.SetupClient(t)
-			existing := &apps.ProjectConfig{
-				Name:      apiClient.Project,
-				Namespace: apiClient.Project,
-				Labels:    tc.existing,
-			}
-			is.NoError(apiClient.Create(t.Context(), existing))
-
-			vars, err := application.KongVars()
-			is.NoError(err)
-			var cmd configCmd
-			_, err = kong.Must(&cmd, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).
-				Parse(tc.args)
-			is.NoError(err)
-			is.NoError(cmd.Run(t.Context(), apiClient))
-
-			updated := &apps.ProjectConfig{}
-			is.NoError(apiClient.Get(t.Context(), api.ObjectName(existing), updated))
-			is.Equal(tc.want, updated.GetLabels())
 		})
 	}
 }
