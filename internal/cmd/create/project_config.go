@@ -7,6 +7,7 @@ import (
 	apps "github.com/ninech/apis/apps/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
+	"github.com/ninech/nctl/internal/flag"
 	"github.com/ninech/nctl/internal/format"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -22,6 +23,7 @@ type configCmd struct {
 	Env           *map[string]string `help:"Environment variables which are passed to the application at runtime."`
 	BasicAuth     *bool              `help:"Enable/Disable basic authentication for applications."`
 	DeployJob     deployJob          `embed:"" prefix:"deploy-job-"`
+	Labels        flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times. Labels can be used to filter resources with \"get --selector\"."`
 }
 
 func (cmd *configCmd) newCreator(
@@ -29,7 +31,7 @@ func (cmd *configCmd) newCreator(
 	mg resource.Managed,
 	resourceName string,
 ) *creator {
-	return &creator{client: client, mg: mg, kind: resourceName, Writer: cmd.Writer}
+	return &creator{client: client, mg: mg, kind: resourceName, Writer: cmd.Writer, labels: cmd.Labels}
 }
 
 func (cmd *configCmd) Run(ctx context.Context, client *api.Client) error {

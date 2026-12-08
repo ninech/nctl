@@ -8,6 +8,7 @@ import (
 	apps "github.com/ninech/apis/apps/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
+	"github.com/ninech/nctl/internal/flag"
 	"github.com/ninech/nctl/internal/format"
 )
 
@@ -21,6 +22,7 @@ type configCmd struct {
 	Env           map[string]string `help:"Environment variables which are passed to the app at runtime."`
 	BasicAuth     *bool             `help:"Enable/Disable basic authentication for applications."`
 	DeployJob     *deployJob        `embed:"" prefix:"deploy-job-"`
+	Labels        flag.Labels       `name:"label" placeholder:"KEY=VALUE|KEY-" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the project configuration. Can be specified multiple times."`
 }
 
 func (cmd *configCmd) newUpdater(
@@ -29,7 +31,7 @@ func (cmd *configCmd) newUpdater(
 	kind string,
 	f updateFunc,
 ) *updater {
-	return &updater{Writer: cmd.Writer, client: client, mg: mg, kind: kind, updateFunc: f}
+	return &updater{Writer: cmd.Writer, client: client, mg: mg, kind: kind, updateFunc: f, labels: cmd.Labels}
 }
 
 func (cmd *configCmd) Run(ctx context.Context, client *api.Client) error {
