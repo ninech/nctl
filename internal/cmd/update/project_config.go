@@ -22,7 +22,7 @@ type configCmd struct {
 	Env           map[string]string `help:"Environment variables which are passed to the app at runtime."`
 	BasicAuth     *bool             `help:"Enable/Disable basic authentication for applications."`
 	DeployJob     *deployJob        `embed:"" prefix:"deploy-job-"`
-	Labels        flag.Labels       `name:"label" placeholder:"KEY=VALUE|KEY-" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the project configuration. Can be specified multiple times."`
+	Labels        flag.Labels       `name:"label" placeholder:"KEY=VALUE|KEY-" completion-predictor:"client:label_removal" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the project configuration. Can be specified multiple times."`
 }
 
 func (cmd *configCmd) newUpdater(

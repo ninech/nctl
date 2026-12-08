@@ -22,7 +22,7 @@ func TestResourcePredictNames(t *testing.T) {
 	)
 
 	log, _ := newTestLogger(t)
-	got := newResourceName(log, staticClient(client), testProjectFinder(t), "postgres").
+	got := newResourceName(apiAccess{log, staticClient(client), testProjectFinder(t)}, "postgres").
 		Predict(complete.Args{})
 	sort.Strings(got)
 
@@ -43,7 +43,7 @@ func TestResourcePredictNamesOfUnknownResource(t *testing.T) {
 	client := testutil.SetupClient(t, testutil.WithDefaultProject(testutil.DefaultProject))
 
 	log, logged := newTestLogger(t)
-	if got := newResourceName(log, staticClient(client), testProjectFinder(t), "nosuchthing").
+	if got := newResourceName(apiAccess{log, staticClient(client), testProjectFinder(t)}, "nosuchthing").
 		Predict(complete.Args{}); got != nil {
 		t.Errorf("Predict() = %q, want no completions", got)
 	}

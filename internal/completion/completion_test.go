@@ -80,6 +80,33 @@ func TestRegisterCompletes(t *testing.T) {
 	is.Equal([]string{"postgres"}, strings.Fields(out.String()))
 }
 
+func TestRegisterCompletesInheritedFlagsOnce(t *testing.T) {
+	is := require.New(t)
+
+	const compLine = "nctl get postgres --sel"
+
+	var grammar struct {
+		APICluster string `name:"api-cluster"`
+		Project    string `short:"p"`
+		Get        struct {
+			Selector string   `completion-predictor:"client:label_selector"`
+			Postgres struct{} `cmd:""`
+		} `cmd:""`
+	}
+
+	out := &bytes.Buffer{}
+
+	parser, err := kong.New(&grammar, kong.Name("nctl"), kong.Writers(out, out),
+		kong.Exit(func(int) {}))
+	is.NoError(err)
+
+	t.Setenv("COMP_LINE", compLine)
+	t.Setenv("COMP_POINT", strconv.Itoa(len(compLine)))
+
+	is.NoError(Register(t.Context(), parser, &testutil.Credentials{}, NewDebugLogger(t.Output())))
+	is.Equal([]string{"--selector"}, strings.Fields(out.String()))
+}
+
 func TestRegisterWithoutCompletionLine(t *testing.T) {
 	is := require.New(t)
 

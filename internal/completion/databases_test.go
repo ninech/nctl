@@ -137,7 +137,7 @@ func TestInstanceDatabasesPredict(t *testing.T) {
 			name:      "returns nil for unknown instance",
 			completed: []string{"doesnotexist", "--database"},
 			want:      nil,
-			wantLog:   "cannot get the instance",
+			wantLog:   "cannot get the resource",
 		},
 	}
 
@@ -146,7 +146,7 @@ func TestInstanceDatabasesPredict(t *testing.T) {
 			t.Parallel()
 
 			log, logged := newTestLogger(t)
-			predictor := newInstanceDatabases(log, staticClient(client), testProjectFinder(t), storage.PostgresGroupVersionKind)
+			predictor := newInstanceDatabases(apiAccess{log, staticClient(client), testProjectFinder(t)}, storage.PostgresGroupVersionKind)
 
 			got := predictor.Predict(complete.Args{Completed: tt.completed})
 			sort.Strings(got)

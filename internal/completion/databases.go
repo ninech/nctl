@@ -1,28 +1,23 @@
 package completion
 
 import (
-	"context"
-	"log/slog"
 	"slices"
 	"strings"
 
 	"github.com/posener/complete"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/types"
 )
 
 // instanceDatabases completes database names from a database instance status.
 type instanceDatabases struct {
-	log      *slog.Logger
-	client   clientFunc
-	project  projectFinder
+	apiAccess
 	gvk      schema.GroupVersionKind
 	argFlags []string
 }
 
-func newInstanceDatabases(log *slog.Logger, client clientFunc, project projectFinder, gvk schema.GroupVersionKind) *instanceDatabases {
-	return &instanceDatabases{log: log, client: client, project: project, gvk: gvk}
+func newInstanceDatabases(api apiAccess, gvk schema.GroupVersionKind) *instanceDatabases {
+	return &instanceDatabases{apiAccess: api, gvk: gvk}
 }
 
 // withArgFlags implements [argFlagScoped].
@@ -39,30 +34,18 @@ func (d *instanceDatabases) Predict(args complete.Args) []string {
 		return nil
 	}
 
-	p, incomplete := d.project.find(args)
-	if incomplete {
+	client, ok := d.connect()
+	if !ok {
 		return nil
 	}
 
-	client, err := d.client()
-	if err != nil {
-		d.log.Debug("cannot create the API client", "err", err)
+	ns, ok := d.namespace(client, args, d.gvk.Kind)
+	if !ok {
 		return nil
 	}
 
-	ns := client.Project
-	if p != "" {
-		ns = p
-	}
-
-	u := &unstructured.Unstructured{}
-	u.SetGroupVersionKind(d.gvk)
-
-	ctx, cancel := context.WithTimeout(context.Background(), apiTimeout)
-	defer cancel()
-
-	if err := client.Get(ctx, types.NamespacedName{Name: name, Namespace: ns}, u); err != nil {
-		d.log.Debug("cannot get the instance", "kind", d.gvk.Kind, "name", name, "project", ns, "err", err)
+	u := d.get(client, d.gvk, ns, name)
+	if u == nil {
 		return nil
 	}
 

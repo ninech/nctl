@@ -50,7 +50,7 @@ type output struct {
 	AllProjects   bool          `help:"apply the get over all projects." short:"A" xor:"watch"`
 	AllNamespaces bool          `help:"apply the get over all namespaces." hidden:"" xor:"watch"`
 	Watch         bool          `help:"Watch resource(s) for changes and print the updated resource." short:"w" xor:"watch"`
-	Selector      flag.Selector `help:"Label selector to filter on, supports '=', '==', '!=', 'in', 'notin' and 'exists' (e.g. -l key1=value1,key2=value2)." short:"l" placeholder:"SELECTOR"`
+	Selector      flag.Selector `help:"Label selector to filter on, supports '=', '==', '!=', 'in', 'notin' and 'exists' (e.g. -l key1=value1,key2=value2)." short:"l" placeholder:"SELECTOR" completion-predictor:"client:label_selector"`
 	tabWriter     *tabwriter.Writer
 }
 

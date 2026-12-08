@@ -283,3 +283,178 @@ func TestBindArgFlagsLeavesOtherPredictors(t *testing.T) {
 	is.Equal([]string{"untouched"},
 		cmd.Sub["exec"].Sub["mysql"].GlobalFlags["--database"].Predict(complete.Args{}))
 }
+
+// resourceFlagGrammar mirrors the parts of the CLI the label predictors depend on:
+// a flag a parent command declares for all its subcommands, and one a subcommand declares itself.
+type resourceFlagGrammar struct {
+	Project string `help:"Limit commands to a specific project." short:"p"`
+	Get     struct {
+		Selector string `short:"l" completion-predictor:"subcommand"`
+		Postgres struct {
+			Name string `arg:"" default:""`
+		} `cmd:"" aliases:"pg"`
+		Clusters struct{} `cmd:"" api-resource:"kubernetesclusters"`
+	} `cmd:""`
+	Update struct {
+		Postgres struct {
+			Name  string   `arg:""`
+			Label []string `completion-predictor:"resource"`
+		} `cmd:""`
+	} `cmd:""`
+}
+
+// resourceFlagSpy reports the resource [bindResourceFlags] bound to it
+// and the name it reads off the command line with the flags [bindArgFlags] bound to it.
+type resourceFlagSpy struct {
+	resource string
+	argFlags []string
+}
+
+func (s resourceFlagSpy) Predict(args complete.Args) []string {
+	return []string{s.resource + ":" + firstPositionalArg(args.Completed, s.argFlags)}
+}
+
+func (s resourceFlagSpy) withResource(resource string) complete.Predictor {
+	s.resource = resource
+
+	return s
+}
+
+func (s resourceFlagSpy) withArgFlags(argFlags []string) complete.Predictor {
+	s.argFlags = argFlags
+
+	return s
+}
+
+// subcommandFlagSpy reports the resource [bindResourceFlags] bound to the subcommand
+// it reads off the command line with the flags [bindArgFlags] bound to it.
+type subcommandFlagSpy struct {
+	resources map[string]string
+	argFlags  []string
+}
+
+func (s subcommandFlagSpy) Predict(args complete.Args) []string {
+	if resource, ok := s.resources[firstPositionalArg(args.Completed, s.argFlags)]; ok {
+		return []string{"sub:" + resource}
+	}
+
+	return []string{"sub:none"}
+}
+
+func (s subcommandFlagSpy) withSubcommands(resources map[string]string) complete.Predictor {
+	s.resources = resources
+
+	return s
+}
+
+func (s subcommandFlagSpy) withArgFlags(argFlags []string) complete.Predictor {
+	s.argFlags = argFlags
+
+	return s
+}
+
+func TestBindResourceFlags(t *testing.T) {
+	tests := []struct {
+		name     string
+		compLine string
+		want     string
+	}{
+		{
+			name:     "flag of the parent command",
+			compLine: "nctl get postgres -l ",
+			want:     "sub:postgres",
+		},
+		{
+			name:     "flag of the parent command after a name",
+			compLine: "nctl get postgres -p myproject mypg -l ",
+			want:     "sub:postgres",
+		},
+		{
+			name:     "value taking flags before the subcommand",
+			compLine: "nctl get -p myproject -l a=b postgres -l ",
+			want:     "sub:postgres",
+		},
+		{
+			name:     "command alias",
+			compLine: "nctl get pg -l ",
+			want:     "sub:postgres",
+		},
+		{
+			name:     "command declaring its resource",
+			compLine: "nctl get clusters --selector ",
+			want:     "sub:kubernetesclusters",
+		},
+		{
+			name:     "parent command itself",
+			compLine: "nctl get -l ",
+			want:     "sub:none",
+		},
+		{
+			name:     "flag of the command",
+			compLine: "nctl update postgres mypg --label ",
+			want:     "postgres:mypg",
+		},
+		{
+			name:     "flag of the command after a value taking flag",
+			compLine: "nctl update postgres --label a=b -p myproject mypg --label ",
+			want:     "postgres:mypg",
+		},
+	}
+
+	binders := map[string][]func(complete.Command, *kong.Node) error{
+		"resources first": {bindResourceFlags, bindArgFlags},
+		"arg flags first": {bindArgFlags, bindResourceFlags},
+	}
+
+	for _, tt := range tests {
+		for order, binds := range binders {
+			t.Run(tt.name+", "+order, func(t *testing.T) {
+				is := require.New(t)
+
+				parser, err := kong.New(&resourceFlagGrammar{})
+				is.NoError(err)
+
+				cmd, err := kongcompletion.Command(parser,
+					kongcompletion.WithPredictor("resource", resourceFlagSpy{}),
+					kongcompletion.WithPredictor("subcommand", subcommandFlagSpy{}))
+				is.NoError(err)
+				for _, bind := range binds {
+					is.NoError(bind(cmd, parser.Model.Node))
+				}
+
+				t.Setenv("COMP_LINE", tt.compLine)
+				t.Setenv("COMP_POINT", strconv.Itoa(len(tt.compLine)))
+
+				out := &bytes.Buffer{}
+				completer := complete.New("nctl", cmd)
+				completer.Out = out
+				is.True(completer.Complete())
+
+				is.Equal([]string{tt.want}, strings.Fields(out.String()))
+			})
+		}
+	}
+}
+
+func TestBindResourceFlagsWithoutNode(t *testing.T) {
+	t.Parallel()
+
+	require.NoError(t, bindResourceFlags(complete.Command{}, nil))
+}
+
+func TestBindResourceFlagsLeavesOtherPredictors(t *testing.T) {
+	t.Parallel()
+	is := require.New(t)
+
+	parser, err := kong.New(&resourceFlagGrammar{})
+	is.NoError(err)
+
+	other := complete.PredictSet("untouched")
+	cmd, err := kongcompletion.Command(parser,
+		kongcompletion.WithPredictor("resource", other), kongcompletion.WithPredictor("subcommand", other))
+	is.NoError(err)
+	is.NoError(bindResourceFlags(cmd, parser.Model.Node))
+
+	is.Equal([]string{"untouched"}, cmd.Sub["get"].GlobalFlags["--selector"].Predict(complete.Args{}))
+	is.Equal([]string{"untouched"}, cmd.Sub["update"].Sub["postgres"].GlobalFlags["--label"].Predict(complete.Args{}))
+}

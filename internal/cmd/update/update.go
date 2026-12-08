@@ -44,7 +44,7 @@ type ResourceCmd struct {
 	format.Writer `kong:"-"`
 	format.Reader `kong:"-"`
 	Name          string      `arg:"" completion-predictor:"client:resource_name" help:"Name of the resource to update."`
-	Labels        flag.Labels `name:"label" placeholder:"KEY=VALUE|KEY-" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the resource. Can be specified multiple times."`
+	Labels        flag.Labels `name:"label" placeholder:"KEY=VALUE|KEY-" completion-predictor:"client:label_removal" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the resource. Can be specified multiple times."`
 }
 
 // BeforeApply initializes Writer and Reader from the bound [format.IOStreams].
