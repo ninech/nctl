@@ -12,7 +12,6 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestUpdateLabels(t *testing.T) {
@@ -122,11 +121,9 @@ func TestUpdateConfigLabels(t *testing.T) {
 
 			apiClient := testutil.SetupClient(t)
 			existing := &apps.ProjectConfig{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      apiClient.Project,
-					Namespace: apiClient.Project,
-					Labels:    tc.existing,
-				},
+				Name:      apiClient.Project,
+				Namespace: apiClient.Project,
+				Labels:    tc.existing,
 			}
 			is.NoError(apiClient.Create(t.Context(), existing))
 
