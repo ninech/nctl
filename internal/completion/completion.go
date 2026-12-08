@@ -27,26 +27,26 @@ const (
 	ProjectName       = "client:project_name"
 	PostgresDatabases = "client:postgres_databases"
 	MySQLDatabases    = "client:mysql_databases"
+	LabelSelector     = "client:label_selector"
+	LabelRemoval      = "client:label_removal"
 )
 
 // apiPredictors builds the predictors that query the API. It shares a single
 // lazily created client between them, so that completing a command line
 // authenticates at most once.
 type apiPredictors struct {
-	log     *slog.Logger
-	client  clientFunc
-	project projectFinder
+	apiAccess
 }
 
 // newAPIPredictors returns the predictors querying the API.
 func newAPIPredictors(ctx context.Context, parser *kong.Kong, creds api.Credentials, log *slog.Logger) *apiPredictors {
-	return &apiPredictors{
+	return &apiPredictors{apiAccess{
 		log: log,
 		client: sync.OnceValues(func() (*api.Client, error) {
 			return newClient(ctx, apiCluster(parser), creds)
 		}),
 		project: newProjectFinder(parser),
-	}
+	}}
 }
 
 // options returns all kong-completion options. The [ResourceName] predictor is
@@ -58,16 +58,18 @@ func (p *apiPredictors) options() []kongcompletion.Option {
 		kongcompletion.WithPredictors(apifield.Predictors()),
 		kongcompletion.WithPredictors(map[string]complete.Predictor{
 			ResourceName: unboundResourceName{p.log},
-			ProjectName: newResourceNameWithKind(p.log, p.client, p.project,
+			ProjectName: newResourceNameWithKind(p.apiAccess,
 				management.SchemeGroupVersion.WithKind(reflect.TypeFor[management.ProjectList]().Name())),
-			PostgresDatabases: newInstanceDatabases(p.log, p.client, p.project, storage.PostgresGroupVersionKind),
-			MySQLDatabases:    newInstanceDatabases(p.log, p.client, p.project, storage.MySQLGroupVersionKind),
+			PostgresDatabases: newInstanceDatabases(p.apiAccess, storage.PostgresGroupVersionKind),
+			MySQLDatabases:    newInstanceDatabases(p.apiAccess, storage.MySQLGroupVersionKind),
+			LabelSelector:     newLabelSelector(p.apiAccess),
+			LabelRemoval:      newLabelRemoval(p.apiAccess),
 		}),
 	}
 }
 
 func (p *apiPredictors) resourceName(resource string) complete.Predictor {
-	return newResourceName(p.log, p.client, p.project, resource)
+	return newResourceName(p.apiAccess, resource)
 }
 
 // Command builds the complete.Command tree for shell completion.
@@ -82,6 +84,9 @@ func Command(ctx context.Context, parser *kong.Kong, creds api.Credentials, log 
 	}
 
 	if err := bindResourceNames(cmd, parser.Model.Node, predictors.resourceName); err != nil {
+		return complete.Command{}, err
+	}
+	if err := bindResourceFlags(cmd, parser.Model.Node); err != nil {
 		return complete.Command{}, err
 	}
 	if err := bindArgFlags(cmd, parser.Model.Node); err != nil {

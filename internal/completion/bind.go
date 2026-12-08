@@ -114,3 +114,56 @@ func bindNodeArgFlags(cmd complete.Command, node *kong.Node) error {
 
 	return nil
 }
+
+// resourceScoped is a flag predictor completing the API resource of the
+// command declaring its flag.
+type resourceScoped interface {
+	complete.Predictor
+	withResource(resource string) complete.Predictor
+}
+
+// subcommandScoped is a flag predictor completing the API resource of a
+// subcommand of the command declaring its flag, such as the selector of get.
+//
+// posener/complete falls back to the flags of the parent command, handing them
+// the command line from the subcommand on, so the predictor reads the
+// subcommand off it.
+type subcommandScoped interface {
+	complete.Predictor
+	// withSubcommands binds the API resources of the subcommands, by name and alias.
+	withSubcommands(resources map[string]string) complete.Predictor
+}
+
+// bindResourceFlags binds every [resourceScoped] and [subcommandScoped] flag
+// predictor to the API resources of the command declaring its flag.
+func bindResourceFlags(cmd complete.Command, node *kong.Node) error {
+	return walkCommands(cmd, node, func(cmd complete.Command, node *kong.Node) error {
+		for name, predictor := range cmd.GlobalFlags {
+			switch scoped := predictor.(type) {
+			case resourceScoped:
+				cmd.GlobalFlags[name] = scoped.withResource(apiresource.OfCommand(node))
+			case subcommandScoped:
+				cmd.GlobalFlags[name] = scoped.withSubcommands(subcommandResources(node))
+			}
+		}
+
+		return nil
+	})
+}
+
+// subcommandResources returns the API resource of every subcommand of node, by name and alias.
+func subcommandResources(node *kong.Node) map[string]string {
+	resources := map[string]string{}
+	for _, child := range node.Children {
+		if child == nil || child.Type != kong.CommandNode {
+			continue
+		}
+		resource := apiresource.OfCommand(child)
+		resources[child.Name] = resource
+		for _, alias := range child.Aliases {
+			resources[alias] = resource
+		}
+	}
+
+	return resources
+}
