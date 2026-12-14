@@ -7,6 +7,7 @@ import (
 	"time"
 
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
@@ -79,7 +80,7 @@ func TestProjectConfigs(t *testing.T) {
 				},
 			},
 			expectExactMessage: new(
-				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  DEPLOY_JOB  AGE\nns-4     ns-4                        poo=*****              false       <none>      292y\n",
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  DEPLOY_JOB  AGE\nns-4     ns-4                        poo=*****              false       <none>         <none>      292y\n",
 			),
 		},
 		"non-sensitive env var is shown": {
@@ -101,7 +102,29 @@ func TestProjectConfigs(t *testing.T) {
 				},
 			},
 			expectExactMessage: new(
-				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  DEPLOY_JOB  AGE\nns-5     ns-5                        goo=banana             false       <none>      292y\n",
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  DEPLOY_JOB  AGE\nns-5     ns-5                        goo=banana             false       <none>         <none>      292y\n",
+			),
+		},
+		"allowed cidrs are shown": {
+			get: &Cmd{
+				Format: full,
+			},
+			project: "ns-6",
+			createdConfigs: []client.Object{
+				&apps.ProjectConfig{
+					Name:      "ns-6",
+					Namespace: "ns-6",
+					Spec: apps.ProjectConfigSpec{
+						ForProvider: apps.ProjectConfigParameters{
+							Config: apps.Config{
+								AllowedCIDRs: []meta.IPv4CIDR{"203.0.113.0/24", "198.51.100.7/32"},
+							},
+						},
+					},
+				},
+			},
+			expectExactMessage: new(
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS                   DEPLOY_JOB  AGE\nns-6     ns-6                        <none>                 false       203.0.113.0/24,198.51.100.7/32  <none>      292y\n",
 			),
 		},
 	}

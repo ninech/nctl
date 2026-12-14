@@ -5,6 +5,7 @@ import (
 
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/flag"
@@ -21,6 +22,7 @@ type configCmd struct {
 	Replicas      *int32             `help:"Amount of replicas of the running application."`
 	Env           *map[string]string `help:"Environment variables which are passed to the application at runtime."`
 	BasicAuth     *bool              `help:"Enable/Disable basic authentication for applications."`
+	AllowedCIDRs  []meta.IPv4CIDR    `name:"allowed-cidrs" help:"${allowed_cidrs_help}"`
 	DeployJob     deployJob          `embed:"" prefix:"deploy-job-"`
 	Labels        flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times."`
 }
@@ -67,6 +69,7 @@ func (cmd *configCmd) newProjectConfig(namespace string) *apps.ProjectConfig {
 					Env:             env,
 					EnableBasicAuth: cmd.BasicAuth,
 					DeployJob:       deployJob,
+					AllowedCIDRs:    cmd.AllowedCIDRs,
 				},
 			},
 		},

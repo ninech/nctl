@@ -6,6 +6,7 @@ import (
 
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/flag"
@@ -15,14 +16,16 @@ import (
 // Fields whose zero value is a valid input are pointers, to detect whether
 // the user set them.
 type configCmd struct {
-	format.Writer `hidden:""`
-	Size          *string           `help:"Size of the app."`
-	Port          *int32            `help:"Port the app is listening on."`
-	Replicas      *int32            `help:"Amount of replicas of the running app."`
-	Env           map[string]string `help:"Environment variables which are passed to the app at runtime."`
-	BasicAuth     *bool             `help:"Enable/Disable basic authentication for applications."`
-	DeployJob     *deployJob        `embed:"" prefix:"deploy-job-"`
-	Labels        flag.Labels       `name:"label" placeholder:"KEY=VALUE|KEY-" completion-predictor:"client:label_removal" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the project configuration. Can be specified multiple times."`
+	format.Writer     `hidden:""`
+	Size              *string           `help:"Size of the app."`
+	Port              *int32            `help:"Port the app is listening on."`
+	Replicas          *int32            `help:"Amount of replicas of the running app."`
+	Env               map[string]string `help:"Environment variables which are passed to the app at runtime."`
+	BasicAuth         *bool             `help:"Enable/Disable basic authentication for applications."`
+	AllowedCIDRs      *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help}" xor:"allowed-cidrs"`
+	UnsetAllowedCIDRs *bool             `name:"unset-allowed-cidrs" help:"Unset the allowed CIDRs." xor:"allowed-cidrs"`
+	DeployJob         *deployJob        `embed:"" prefix:"deploy-job-"`
+	Labels            flag.Labels       `name:"label" placeholder:"KEY=VALUE|KEY-" completion-predictor:"client:label_removal" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the project configuration. Can be specified multiple times."`
 }
 
 func (cmd *configCmd) newUpdater(
@@ -72,5 +75,11 @@ func (cmd *configCmd) applyUpdates(cfg *apps.ProjectConfig) {
 	}
 	if cmd.DeployJob != nil {
 		cmd.DeployJob.applyUpdates(&cfg.Spec.ForProvider.Config)
+	}
+	if cmd.AllowedCIDRs != nil {
+		cfg.Spec.ForProvider.Config.AllowedCIDRs = *cmd.AllowedCIDRs
+	}
+	if cmd.UnsetAllowedCIDRs != nil && *cmd.UnsetAllowedCIDRs {
+		cfg.Spec.ForProvider.Config.AllowedCIDRs = nil
 	}
 }

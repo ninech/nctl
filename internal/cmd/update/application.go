@@ -9,6 +9,7 @@ import (
 
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/api/gitinfo"
 	"github.com/ninech/nctl/internal/application"
@@ -37,6 +38,8 @@ type applicationCmd struct {
 	Hosts                   *[]string         `help:"Host names where the application can be accessed. If empty, the application will just be accessible on a generated host name on the deploio.app domain."`
 	BasicAuth               *bool             `help:"Enable/Disable basic authentication for the application."`
 	ChangeBasicAuthPassword *bool             `help:"Generate a new basic auth password."`
+	AllowedCIDRs            *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help}" xor:"allowed-cidrs"`
+	UnsetAllowedCIDRs       *bool             `name:"unset-allowed-cidrs" help:"Unset the allowed CIDRs, deferring to other possible configuration layer values (.deploio.yaml, etc)." xor:"allowed-cidrs"`
 	Env                     map[string]string `help:"Environment variables which are passed to the app at runtime."`
 	SensitiveEnv            map[string]string `help:"Sensitive environment variables which are passed to the app at runtime."`
 	DeleteEnv               []string          `help:"Runtime environment variables names which are to be deleted."`
@@ -284,6 +287,12 @@ func (cmd *applicationCmd) applyUpdates(app *apps.Application) {
 	}
 	if cmd.ChangeBasicAuthPassword != nil {
 		app.Spec.ForProvider.BasicAuthPasswordChange = new(metav1.Now())
+	}
+	if cmd.AllowedCIDRs != nil {
+		app.Spec.ForProvider.Config.AllowedCIDRs = *cmd.AllowedCIDRs
+	}
+	if cmd.UnsetAllowedCIDRs != nil && *cmd.UnsetAllowedCIDRs {
+		app.Spec.ForProvider.Config.AllowedCIDRs = nil
 	}
 	if cmd.DeployJob != nil {
 		cmd.DeployJob.applyUpdates(&app.Spec.ForProvider.Config)

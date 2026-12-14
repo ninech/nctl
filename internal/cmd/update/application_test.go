@@ -123,6 +123,7 @@ func TestApplication(t *testing.T) {
 				SensitiveEnv: map[string]string{"secret": "orange"},
 				BuildEnv:     map[string]string{"BP_GO_TARGETS": "./cmd/web-server"},
 				BasicAuth:    new(true),
+				AllowedCIDRs: &[]meta.IPv4CIDR{"203.0.113.0/24"},
 				DeployJob: &deployJob{
 					Command: new("exit 0"), Name: new("exit"),
 					Retries: new(int32(1)), Timeout: ptr.To(time.Minute * 5),
@@ -141,6 +142,7 @@ func TestApplication(t *testing.T) {
 				is.Equal(*cmd.Replicas, *updated.Spec.ForProvider.Config.Replicas)
 				is.Equal(*cmd.BasicAuth, *updated.Spec.ForProvider.Config.EnableBasicAuth)
 				is.Equal(*cmd.Hosts, updated.Spec.ForProvider.Hosts)
+				is.Equal(*cmd.AllowedCIDRs, updated.Spec.ForProvider.Config.AllowedCIDRs)
 				is.Equal(application.UpdateEnvVars(existingApp.Spec.ForProvider.Config.Env, cmd.Env, cmd.SensitiveEnv, nil), updated.Spec.ForProvider.Config.Env)
 				is.Equal(application.UpdateEnvVars(existingApp.Spec.ForProvider.BuildEnv, cmd.BuildEnv, cmd.SensitiveBuildEnv, nil), updated.Spec.ForProvider.BuildEnv)
 
@@ -171,6 +173,24 @@ func TestApplication(t *testing.T) {
 				is := require.New(t)
 				is.NotNil(orig.Spec.ForProvider.Config.Replicas)
 				is.Nil(updated.Spec.ForProvider.Config.Replicas)
+			},
+		},
+		"unset allowed cidrs": {
+			orig: func() *apps.Application {
+				a := existingApp.DeepCopy()
+				a.Spec.ForProvider.Config.AllowedCIDRs = []meta.IPv4CIDR{"203.0.113.0/24"}
+				return a
+			}(),
+			cmd: applicationCmd{
+				ResourceCmd: ResourceCmd{
+					Name: existingApp.Name,
+				},
+				UnsetAllowedCIDRs: new(true),
+			},
+			checkApp: func(t *testing.T, cmd applicationCmd, orig, updated *apps.Application) {
+				is := require.New(t)
+				is.NotNil(orig.Spec.ForProvider.Config.AllowedCIDRs)
+				is.Nil(updated.Spec.ForProvider.Config.AllowedCIDRs)
 			},
 		},
 		"replicas unchanged when unset flag is false": {
@@ -1086,6 +1106,15 @@ func TestApplicationFlags(t *testing.T) {
 	is.NoError(err)
 	is.NotNil(unsetReplicasFlags.UnsetReplicas)
 	is.True(*unsetReplicasFlags.UnsetReplicas)
+
+	allowedCIDRsFlags := &applicationCmd{}
+	_, err = kong.Must(allowedCIDRsFlags, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse([]string{`testname`, `--allowed-cidrs=203.0.113.0/24,198.51.100.7/32`})
+	is.NoError(err)
+	is.Equal(&[]meta.IPv4CIDR{"203.0.113.0/24", "198.51.100.7/32"}, allowedCIDRsFlags.AllowedCIDRs)
+
+	xorAllowedCIDRsFlags := &applicationCmd{}
+	_, err = kong.Must(xorAllowedCIDRsFlags, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse([]string{`testname`, `--allowed-cidrs=0.0.0.0/0`, `--unset-allowed-cidrs`})
+	is.Error(err)
 
 	xorReplicasFlags := &applicationCmd{}
 	_, err = kong.Must(xorReplicasFlags, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse([]string{`testname`, `--replicas=2`, `--unset-replicas`})

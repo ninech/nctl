@@ -42,6 +42,7 @@ type applicationCmd struct {
 	Replicas                 int32                               `help:"Amount of replicas of the running application (defaults to ${app_default_replicas})." placeholder:"${app_default_replicas}" default:"${app_default_replicas}"`
 	Hosts                    []string                            `help:"Host names where the application can be accessed. If empty, the application will just be accessible on a generated host name on the deploio.app domain."`
 	BasicAuth                *bool                               `help:"Enable/Disable basic authentication for the application (defaults to ${app_default_basic_auth})." placeholder:"${app_default_basic_auth}"`
+	AllowedCIDRs             []meta.IPv4CIDR                     `name:"allowed-cidrs" help:"${allowed_cidrs_help}"`
 	Env                      map[string]string                   `help:"Environment variables which are passed to the application at runtime."`
 	SensitiveEnv             map[string]string                   `help:"Sensitive environment variables which are passed to the application at runtime."`
 	BuildEnv                 map[string]string                   `help:"Environment variables which are passed to the application build process."`
@@ -313,6 +314,7 @@ func (cmd *applicationCmd) config() apps.Config {
 		EnableBasicAuth: cmd.BasicAuth,
 		Env:             combineEnvVars(cmd.Env, cmd.SensitiveEnv),
 		DeployJob:       deployJob,
+		AllowedCIDRs:    cmd.AllowedCIDRs,
 	}
 
 	if len(cmd.WorkerJob.Command) != 0 && len(cmd.WorkerJob.Name) != 0 {
