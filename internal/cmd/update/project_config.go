@@ -22,8 +22,8 @@ type configCmd struct {
 	Replicas          *int32            `help:"Amount of replicas of the running app."`
 	Env               map[string]string `help:"Environment variables which are passed to the app at runtime."`
 	BasicAuth         *bool             `help:"Enable/Disable basic authentication for applications."`
-	AllowedCIDRs      *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help} Applies to all applications of the project which do not set their own networks." xor:"allowed-cidrs"`
-	UnsetAllowedCIDRs *bool             `name:"unset-allowed-cidrs" help:"Unset the allowed CIDRs, allowing access from everywhere unless the organization restricts it." xor:"allowed-cidrs"`
+	AllowedCIDRs      *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help}" xor:"allowed-cidrs"`
+	UnsetAllowedCIDRs *bool             `name:"unset-allowed-cidrs" help:"Unset the allowed CIDRs." xor:"allowed-cidrs"`
 	DeployJob         *deployJob        `embed:"" prefix:"deploy-job-"`
 	Labels            flag.Labels       `name:"label" placeholder:"KEY=VALUE|KEY-" completion-predictor:"client:label_removal" help:"Label to add or overwrite (KEY=VALUE) or remove (KEY-) on the project configuration. Can be specified multiple times."`
 }

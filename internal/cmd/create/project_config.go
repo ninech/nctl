@@ -22,7 +22,7 @@ type configCmd struct {
 	Replicas      *int32             `help:"Amount of replicas of the running application."`
 	Env           *map[string]string `help:"Environment variables which are passed to the application at runtime."`
 	BasicAuth     *bool              `help:"Enable/Disable basic authentication for applications."`
-	AllowedCIDRs  []meta.IPv4CIDR    `name:"allowed-cidrs" help:"${allowed_cidrs_help} Applies to all applications of the project which do not set their own networks."`
+	AllowedCIDRs  []meta.IPv4CIDR    `name:"allowed-cidrs" help:"${allowed_cidrs_help}"`
 	DeployJob     deployJob          `embed:"" prefix:"deploy-job-"`
 	Labels        flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times."`
 }

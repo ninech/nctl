@@ -38,7 +38,7 @@ type applicationCmd struct {
 	Hosts                   *[]string         `help:"Host names where the application can be accessed. If empty, the application will just be accessible on a generated host name on the deploio.app domain."`
 	BasicAuth               *bool             `help:"Enable/Disable basic authentication for the application."`
 	ChangeBasicAuthPassword *bool             `help:"Generate a new basic auth password."`
-	AllowedCIDRs            *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help} Overrides the networks of the project configuration and .deploio.yaml." xor:"allowed-cidrs"`
+	AllowedCIDRs            *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help}" xor:"allowed-cidrs"`
 	UnsetAllowedCIDRs       *bool             `name:"unset-allowed-cidrs" help:"Unset the allowed CIDRs, deferring to other possible configuration layer values (.deploio.yaml, etc)." xor:"allowed-cidrs"`
 	Env                     map[string]string `help:"Environment variables which are passed to the app at runtime."`
 	SensitiveEnv            map[string]string `help:"Sensitive environment variables which are passed to the app at runtime."`
