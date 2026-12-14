@@ -7,6 +7,7 @@ import (
 
 	"github.com/alecthomas/kong"
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/application"
 	"github.com/ninech/nctl/internal/format"
@@ -33,6 +34,7 @@ func TestConfig(t *testing.T) {
 					Port:            new(int32(1337)),
 					Env:             application.EnvVarsFromMap(map[string]string{"foo": "bar"}),
 					EnableBasicAuth: new(false),
+					AllowedCIDRs:    []meta.IPv4CIDR{"203.0.113.0/24"},
 				},
 			},
 		},
@@ -72,6 +74,27 @@ func TestConfig(t *testing.T) {
 			checkConfig: func(t *testing.T, cmd configCmd, orig, updated *apps.ProjectConfig) {
 				is := require.New(t)
 				is.True(*updated.Spec.ForProvider.Config.EnableBasicAuth)
+			},
+		},
+		"replace allowed cidrs": {
+			orig: existingConfig,
+			cmd: configCmd{
+				AllowedCIDRs: &[]meta.IPv4CIDR{"198.51.100.0/24", "0.0.0.0/0"},
+			},
+			checkConfig: func(t *testing.T, cmd configCmd, orig, updated *apps.ProjectConfig) {
+				is := require.New(t)
+				is.Equal(*cmd.AllowedCIDRs, updated.Spec.ForProvider.Config.AllowedCIDRs)
+			},
+		},
+		"unset allowed cidrs": {
+			orig: existingConfig,
+			cmd: configCmd{
+				UnsetAllowedCIDRs: new(true),
+			},
+			checkConfig: func(t *testing.T, cmd configCmd, orig, updated *apps.ProjectConfig) {
+				is := require.New(t)
+				is.NotNil(orig.Spec.ForProvider.Config.AllowedCIDRs)
+				is.Nil(updated.Spec.ForProvider.Config.AllowedCIDRs)
 			},
 		},
 		"all fields update": {

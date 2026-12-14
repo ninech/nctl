@@ -8,6 +8,7 @@ import (
 	"time"
 
 	apps "github.com/ninech/apis/apps/v1alpha1"
+	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/format"
 	"k8s.io/apimachinery/pkg/util/duration"
@@ -53,6 +54,7 @@ func printProjectConfigs(configs []apps.ProjectConfig, out *output, header bool)
 			"PORT",
 			"ENVIRONMENT_VARIABLES",
 			"BASIC_AUTH",
+			"ALLOWED_CIDRS",
 			"DEPLOY_JOB",
 			"AGE",
 		)
@@ -90,6 +92,7 @@ func printProjectConfigs(configs []apps.ProjectConfig, out *output, header bool)
 			port,
 			envVarToString(c.Spec.ForProvider.Config.Env),
 			strconv.FormatBool(basicAuth),
+			allowedCIDRsToString(c.Spec.ForProvider.Config.AllowedCIDRs),
 			deployJobName,
 			duration.HumanDuration(time.Since(c.CreationTimestamp.Time)),
 		)
@@ -113,4 +116,16 @@ func envVarToString(envs apps.EnvVars) string {
 	}
 
 	return strings.Join(keyValuePairs, ";")
+}
+
+func allowedCIDRsToString(cidrs []meta.IPv4CIDR) string {
+	if len(cidrs) == 0 {
+		return noneText
+	}
+
+	s := make([]string, 0, len(cidrs))
+	for _, cidr := range cidrs {
+		s = append(s, string(cidr))
+	}
+	return strings.Join(s, ",")
 }

@@ -39,6 +39,9 @@ func KongVars() (kong.Vars, error) {
 		"Dockerfile, \"heroku\" and \"paketo\" build it using the buildpacks of the respective stack."
 	result["app_dockerfile_path_help"] = "Specifies the path to the Dockerfile. If left empty a file " +
 		"named Dockerfile will be searched in the application code root directory."
+	result["allowed_cidrs_help"] = "IPv4 networks in CIDR notation which are allowed to access the public URLs " +
+		"of the application, e.g. 203.0.113.0/24. If unset, the application is reachable from everywhere. " +
+		"0.0.0.0/0 explicitly allows everything. A change creates a new release."
 	result["app_dockerfile_build_context_help"] = "Defines the build context. If left empty, the application code root directory will be used as build context."
 	return result, nil
 }
