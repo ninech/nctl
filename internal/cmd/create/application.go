@@ -43,6 +43,7 @@ type applicationCmd struct {
 	Hosts                    []string                            `help:"Host names where the application can be accessed. If empty, the application will just be accessible on a generated host name on the deploio.app domain."`
 	BasicAuth                *bool                               `help:"Enable/Disable basic authentication for the application (defaults to ${app_default_basic_auth})." placeholder:"${app_default_basic_auth}"`
 	AllowedCIDRs             []meta.IPv4CIDR                     `name:"allowed-cidrs" help:"${allowed_cidrs_help}"`
+	RequestTimeout           *time.Duration                      `name:"request-timeout" help:"${request_timeout_help}"`
 	Env                      map[string]string                   `help:"Environment variables which are passed to the application at runtime."`
 	SensitiveEnv             map[string]string                   `help:"Sensitive environment variables which are passed to the application at runtime."`
 	BuildEnv                 map[string]string                   `help:"Environment variables which are passed to the application build process."`
@@ -292,6 +293,13 @@ func (cmd *applicationCmd) spinnerMessage(msg, icon string, sleepTime time.Durat
 	return spinner.Stop()
 }
 
+func requestTimeout(d *time.Duration) *metav1.Duration {
+	if d == nil {
+		return nil
+	}
+	return &metav1.Duration{Duration: *d}
+}
+
 func combineEnvVars(plain, sensitive map[string]string) apps.EnvVars {
 	return append(
 		application.EnvVarsFromMap(plain),
@@ -315,6 +323,7 @@ func (cmd *applicationCmd) config() apps.Config {
 		Env:             combineEnvVars(cmd.Env, cmd.SensitiveEnv),
 		DeployJob:       deployJob,
 		AllowedCIDRs:    cmd.AllowedCIDRs,
+		RequestTimeout:  requestTimeout(cmd.RequestTimeout),
 	}
 
 	if len(cmd.WorkerJob.Command) != 0 && len(cmd.WorkerJob.Name) != 0 {

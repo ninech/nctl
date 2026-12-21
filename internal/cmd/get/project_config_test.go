@@ -80,7 +80,7 @@ func TestProjectConfigs(t *testing.T) {
 				},
 			},
 			expectExactMessage: new(
-				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  DEPLOY_JOB  AGE\nns-4     ns-4                        poo=*****              false       <none>         <none>      292y\n",
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  REQUEST_TIMEOUT  DEPLOY_JOB  AGE\nns-4     ns-4                        poo=*****              false       <none>         <none>           <none>      292y\n",
 			),
 		},
 		"non-sensitive env var is shown": {
@@ -102,7 +102,7 @@ func TestProjectConfigs(t *testing.T) {
 				},
 			},
 			expectExactMessage: new(
-				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  DEPLOY_JOB  AGE\nns-5     ns-5                        goo=banana             false       <none>         <none>      292y\n",
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  REQUEST_TIMEOUT  DEPLOY_JOB  AGE\nns-5     ns-5                        goo=banana             false       <none>         <none>           <none>      292y\n",
 			),
 		},
 		"allowed cidrs are shown": {
@@ -124,7 +124,29 @@ func TestProjectConfigs(t *testing.T) {
 				},
 			},
 			expectExactMessage: new(
-				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS                   DEPLOY_JOB  AGE\nns-6     ns-6                        <none>                 false       203.0.113.0/24,198.51.100.7/32  <none>      292y\n",
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS                   REQUEST_TIMEOUT  DEPLOY_JOB  AGE\nns-6     ns-6                        <none>                 false       203.0.113.0/24,198.51.100.7/32  <none>           <none>      292y\n",
+			),
+		},
+		"request timeout is shown": {
+			get: &Cmd{
+				Format: full,
+			},
+			project: "ns-7",
+			createdConfigs: []client.Object{
+				&apps.ProjectConfig{
+					Name:      "ns-7",
+					Namespace: "ns-7",
+					Spec: apps.ProjectConfigSpec{
+						ForProvider: apps.ProjectConfigParameters{
+							Config: apps.Config{
+								RequestTimeout: &metav1.Duration{Duration: 10 * time.Minute},
+							},
+						},
+					},
+				},
+			},
+			expectExactMessage: new(
+				"PROJECT  NAME  SIZE  REPLICAS  PORT  ENVIRONMENT_VARIABLES  BASIC_AUTH  ALLOWED_CIDRS  REQUEST_TIMEOUT  DEPLOY_JOB  AGE\nns-7     ns-7                        <none>                 false       <none>         10m0s            <none>      292y\n",
 			),
 		},
 	}
