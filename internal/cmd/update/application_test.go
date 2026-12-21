@@ -114,16 +114,17 @@ func TestApplication(t *testing.T) {
 					SubPath:  new("new/path"),
 					Revision: new("some-change"),
 				},
-				Size:         new("newsize"),
-				Port:         new(int32(1234)),
-				HealthProbe:  &healthProbe{PeriodSeconds: new(int32(7)), Path: new("/he")},
-				Replicas:     new(int32(999)),
-				Hosts:        &[]string{"one.example.org", "two.example.org"},
-				Env:          map[string]string{"bar": "zoo"},
-				SensitiveEnv: map[string]string{"secret": "orange"},
-				BuildEnv:     map[string]string{"BP_GO_TARGETS": "./cmd/web-server"},
-				BasicAuth:    new(true),
-				AllowedCIDRs: &[]meta.IPv4CIDR{"203.0.113.0/24"},
+				Size:           new("newsize"),
+				Port:           new(int32(1234)),
+				HealthProbe:    &healthProbe{PeriodSeconds: new(int32(7)), Path: new("/he")},
+				Replicas:       new(int32(999)),
+				Hosts:          &[]string{"one.example.org", "two.example.org"},
+				Env:            map[string]string{"bar": "zoo"},
+				SensitiveEnv:   map[string]string{"secret": "orange"},
+				BuildEnv:       map[string]string{"BP_GO_TARGETS": "./cmd/web-server"},
+				BasicAuth:      new(true),
+				AllowedCIDRs:   &[]meta.IPv4CIDR{"203.0.113.0/24"},
+				RequestTimeout: new(30 * time.Minute),
 				DeployJob: &deployJob{
 					Command: new("exit 0"), Name: new("exit"),
 					Retries: new(int32(1)), Timeout: ptr.To(time.Minute * 5),
@@ -143,6 +144,7 @@ func TestApplication(t *testing.T) {
 				is.Equal(*cmd.BasicAuth, *updated.Spec.ForProvider.Config.EnableBasicAuth)
 				is.Equal(*cmd.Hosts, updated.Spec.ForProvider.Hosts)
 				is.Equal(*cmd.AllowedCIDRs, updated.Spec.ForProvider.Config.AllowedCIDRs)
+				is.Equal(*cmd.RequestTimeout, updated.Spec.ForProvider.Config.RequestTimeout.Duration)
 				is.Equal(application.UpdateEnvVars(existingApp.Spec.ForProvider.Config.Env, cmd.Env, cmd.SensitiveEnv, nil), updated.Spec.ForProvider.Config.Env)
 				is.Equal(application.UpdateEnvVars(existingApp.Spec.ForProvider.BuildEnv, cmd.BuildEnv, cmd.SensitiveBuildEnv, nil), updated.Spec.ForProvider.BuildEnv)
 
@@ -191,6 +193,24 @@ func TestApplication(t *testing.T) {
 				is := require.New(t)
 				is.NotNil(orig.Spec.ForProvider.Config.AllowedCIDRs)
 				is.Nil(updated.Spec.ForProvider.Config.AllowedCIDRs)
+			},
+		},
+		"unset request timeout": {
+			orig: func() *apps.Application {
+				a := existingApp.DeepCopy()
+				a.Spec.ForProvider.Config.RequestTimeout = &metav1.Duration{Duration: 30 * time.Minute}
+				return a
+			}(),
+			cmd: applicationCmd{
+				ResourceCmd: ResourceCmd{
+					Name: existingApp.Name,
+				},
+				UnsetRequestTimeout: new(true),
+			},
+			checkApp: func(t *testing.T, cmd applicationCmd, orig, updated *apps.Application) {
+				is := require.New(t)
+				is.NotNil(orig.Spec.ForProvider.Config.RequestTimeout)
+				is.Nil(updated.Spec.ForProvider.Config.RequestTimeout)
 			},
 		},
 		"replicas unchanged when unset flag is false": {
@@ -1114,6 +1134,15 @@ func TestApplicationFlags(t *testing.T) {
 
 	xorAllowedCIDRsFlags := &applicationCmd{}
 	_, err = kong.Must(xorAllowedCIDRsFlags, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse([]string{`testname`, `--allowed-cidrs=0.0.0.0/0`, `--unset-allowed-cidrs`})
+	is.Error(err)
+
+	requestTimeoutFlags := &applicationCmd{}
+	_, err = kong.Must(requestTimeoutFlags, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse([]string{`testname`, `--request-timeout=10m`})
+	is.NoError(err)
+	is.Equal(new(10*time.Minute), requestTimeoutFlags.RequestTimeout)
+
+	xorRequestTimeoutFlags := &applicationCmd{}
+	_, err = kong.Must(xorRequestTimeoutFlags, vars, testutil.KongStreams(format.IOStreams{Out: t.Output(), ErrOut: t.Output()})).Parse([]string{`testname`, `--request-timeout=10m`, `--unset-request-timeout`})
 	is.Error(err)
 
 	xorReplicasFlags := &applicationCmd{}

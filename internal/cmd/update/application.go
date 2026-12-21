@@ -40,6 +40,8 @@ type applicationCmd struct {
 	ChangeBasicAuthPassword *bool             `help:"Generate a new basic auth password."`
 	AllowedCIDRs            *[]meta.IPv4CIDR  `name:"allowed-cidrs" help:"${allowed_cidrs_help}" xor:"allowed-cidrs"`
 	UnsetAllowedCIDRs       *bool             `name:"unset-allowed-cidrs" help:"Unset the allowed CIDRs, deferring to other possible configuration layer values (.deploio.yaml, etc)." xor:"allowed-cidrs"`
+	RequestTimeout          *time.Duration    `name:"request-timeout" help:"${request_timeout_help}" xor:"request-timeout"`
+	UnsetRequestTimeout     *bool             `name:"unset-request-timeout" help:"Unset the request timeout, deferring to other possible configuration layer values (.deploio.yaml, etc)." xor:"request-timeout"`
 	Env                     map[string]string `help:"Environment variables which are passed to the app at runtime."`
 	SensitiveEnv            map[string]string `help:"Sensitive environment variables which are passed to the app at runtime."`
 	DeleteEnv               []string          `help:"Runtime environment variables names which are to be deleted."`
@@ -293,6 +295,12 @@ func (cmd *applicationCmd) applyUpdates(app *apps.Application) {
 	}
 	if cmd.UnsetAllowedCIDRs != nil && *cmd.UnsetAllowedCIDRs {
 		app.Spec.ForProvider.Config.AllowedCIDRs = nil
+	}
+	if cmd.RequestTimeout != nil {
+		app.Spec.ForProvider.Config.RequestTimeout = &metav1.Duration{Duration: *cmd.RequestTimeout}
+	}
+	if cmd.UnsetRequestTimeout != nil && *cmd.UnsetRequestTimeout {
+		app.Spec.ForProvider.Config.RequestTimeout = nil
 	}
 	if cmd.DeployJob != nil {
 		cmd.DeployJob.applyUpdates(&app.Spec.ForProvider.Config)

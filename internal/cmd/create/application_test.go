@@ -92,6 +92,7 @@ func TestCreateApplication(t *testing.T) {
 				Replicas:            42,
 				BasicAuth:           new(false),
 				AllowedCIDRs:        []meta.IPv4CIDR{"203.0.113.0/24"},
+				RequestTimeout:      new(10 * time.Minute),
 				Env:                 map[string]string{"hello": "world"},
 				BuildEnv:            map[string]string{"BP_GO_TARGETS": "./cmd/web-server"},
 				DeployJob:           deployJob{Command: "date", Name: "print-date", Retries: 2, Timeout: time.Minute},
@@ -111,6 +112,7 @@ func TestCreateApplication(t *testing.T) {
 				is.Equal(cmd.Replicas, *app.Spec.ForProvider.Config.Replicas)
 				is.Equal(*cmd.BasicAuth, *app.Spec.ForProvider.Config.EnableBasicAuth)
 				is.Equal(cmd.AllowedCIDRs, app.Spec.ForProvider.Config.AllowedCIDRs)
+				is.Equal(*cmd.RequestTimeout, app.Spec.ForProvider.Config.RequestTimeout.Duration)
 				is.Equal(application.EnvVarsFromMap(cmd.Env), app.Spec.ForProvider.Config.Env)
 				is.Equal(application.EnvVarsFromMap(cmd.BuildEnv), app.Spec.ForProvider.BuildEnv)
 				is.Equal(cmd.DeployJob.Command, app.Spec.ForProvider.Config.DeployJob.Command)

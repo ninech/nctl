@@ -11,6 +11,7 @@ import (
 	meta "github.com/ninech/apis/meta/v1alpha1"
 	"github.com/ninech/nctl/api"
 	"github.com/ninech/nctl/internal/format"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/duration"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -55,6 +56,7 @@ func printProjectConfigs(configs []apps.ProjectConfig, out *output, header bool)
 			"ENVIRONMENT_VARIABLES",
 			"BASIC_AUTH",
 			"ALLOWED_CIDRS",
+			"REQUEST_TIMEOUT",
 			"DEPLOY_JOB",
 			"AGE",
 		)
@@ -93,6 +95,7 @@ func printProjectConfigs(configs []apps.ProjectConfig, out *output, header bool)
 			envVarToString(c.Spec.ForProvider.Config.Env),
 			strconv.FormatBool(basicAuth),
 			allowedCIDRsToString(c.Spec.ForProvider.Config.AllowedCIDRs),
+			requestTimeoutToString(c.Spec.ForProvider.Config.RequestTimeout),
 			deployJobName,
 			duration.HumanDuration(time.Since(c.CreationTimestamp.Time)),
 		)
@@ -128,4 +131,11 @@ func allowedCIDRsToString(cidrs []meta.IPv4CIDR) string {
 		s = append(s, string(cidr))
 	}
 	return strings.Join(s, ",")
+}
+
+func requestTimeoutToString(d *metav1.Duration) string {
+	if d == nil {
+		return noneText
+	}
+	return d.Duration.String()
 }

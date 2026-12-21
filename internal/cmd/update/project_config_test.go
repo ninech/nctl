@@ -13,6 +13,7 @@ import (
 	"github.com/ninech/nctl/internal/format"
 	"github.com/ninech/nctl/internal/testutil"
 	"github.com/stretchr/testify/require"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 )
 
@@ -35,6 +36,7 @@ func TestConfig(t *testing.T) {
 					Env:             application.EnvVarsFromMap(map[string]string{"foo": "bar"}),
 					EnableBasicAuth: new(false),
 					AllowedCIDRs:    []meta.IPv4CIDR{"203.0.113.0/24"},
+					RequestTimeout:  &metav1.Duration{Duration: 5 * time.Minute},
 				},
 			},
 		},
@@ -95,6 +97,27 @@ func TestConfig(t *testing.T) {
 				is := require.New(t)
 				is.NotNil(orig.Spec.ForProvider.Config.AllowedCIDRs)
 				is.Nil(updated.Spec.ForProvider.Config.AllowedCIDRs)
+			},
+		},
+		"set request timeout": {
+			orig: existingConfig,
+			cmd: configCmd{
+				RequestTimeout: new(30 * time.Minute),
+			},
+			checkConfig: func(t *testing.T, cmd configCmd, orig, updated *apps.ProjectConfig) {
+				is := require.New(t)
+				is.Equal(*cmd.RequestTimeout, updated.Spec.ForProvider.Config.RequestTimeout.Duration)
+			},
+		},
+		"unset request timeout": {
+			orig: existingConfig,
+			cmd: configCmd{
+				UnsetRequestTimeout: new(true),
+			},
+			checkConfig: func(t *testing.T, cmd configCmd, orig, updated *apps.ProjectConfig) {
+				is := require.New(t)
+				is.NotNil(orig.Spec.ForProvider.Config.RequestTimeout)
+				is.Nil(updated.Spec.ForProvider.Config.RequestTimeout)
 			},
 		},
 		"all fields update": {

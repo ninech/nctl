@@ -26,12 +26,13 @@ func TestProjectConfig(t *testing.T) {
 	}{
 		"all fields set": {
 			cmd: configCmd{
-				Size:         string(testutil.AppMini),
-				Port:         new(int32(1337)),
-				Replicas:     new(int32(42)),
-				Env:          &map[string]string{"key1": "val1"},
-				BasicAuth:    new(true),
-				AllowedCIDRs: []meta.IPv4CIDR{"203.0.113.0/24"},
+				Size:           string(testutil.AppMini),
+				Port:           new(int32(1337)),
+				Replicas:       new(int32(42)),
+				Env:            &map[string]string{"key1": "val1"},
+				BasicAuth:      new(true),
+				AllowedCIDRs:   []meta.IPv4CIDR{"203.0.113.0/24"},
+				RequestTimeout: new(10 * time.Minute),
 				DeployJob: deployJob{
 					Command: "exit 0", Name: "exit",
 					Retries: 1, Timeout: time.Minute * 5,
@@ -46,6 +47,7 @@ func TestProjectConfig(t *testing.T) {
 				is.Equal(*cmd.Replicas, *cfg.Spec.ForProvider.Config.Replicas)
 				is.Equal(*cmd.BasicAuth, *cfg.Spec.ForProvider.Config.EnableBasicAuth)
 				is.Equal(cmd.AllowedCIDRs, cfg.Spec.ForProvider.Config.AllowedCIDRs)
+				is.Equal(*cmd.RequestTimeout, cfg.Spec.ForProvider.Config.RequestTimeout.Duration)
 				is.Equal(application.EnvVarsFromMap(*cmd.Env), cfg.Spec.ForProvider.Config.Env)
 				is.Equal(cmd.DeployJob.Command, cfg.Spec.ForProvider.Config.DeployJob.Command)
 				is.Equal(cmd.DeployJob.Name, cfg.Spec.ForProvider.Config.DeployJob.Name)
@@ -83,6 +85,7 @@ func TestProjectConfig(t *testing.T) {
 				is.Nil(cfg.Spec.ForProvider.Config.EnableBasicAuth)
 				is.Nil(cfg.Spec.ForProvider.Config.DeployJob)
 				is.Nil(cfg.Spec.ForProvider.Config.AllowedCIDRs)
+				is.Nil(cfg.Spec.ForProvider.Config.RequestTimeout)
 			},
 		},
 	}

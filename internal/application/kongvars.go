@@ -2,6 +2,7 @@ package application
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 
 	"github.com/alecthomas/kong"
@@ -42,6 +43,10 @@ func KongVars() (kong.Vars, error) {
 	result["allowed_cidrs_help"] = "IPv4 networks in CIDR notation which are allowed to access the public URLs " +
 		"of the application, e.g. 203.0.113.0/24. If unset, the application is reachable from everywhere. " +
 		"0.0.0.0/0 explicitly allows everything. A change creates a new release."
+	result["request_timeout_help"] = fmt.Sprintf("How long a request to the public URLs of the application may go "+
+		"without data from the application before it is aborted, e.g. 10m. Must be between %dm and %dm. "+
+		"If unset, the platform default of 60s applies. A change creates a new release.",
+		int(apps.MinRequestTimeout.Minutes()), int(apps.MaxRequestTimeout.Minutes()))
 	result["app_dockerfile_build_context_help"] = "Defines the build context. If left empty, the application code root directory will be used as build context."
 	return result, nil
 }

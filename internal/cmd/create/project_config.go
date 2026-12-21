@@ -2,6 +2,7 @@ package create
 
 import (
 	"context"
+	"time"
 
 	"github.com/crossplane/crossplane-runtime/pkg/resource"
 	apps "github.com/ninech/apis/apps/v1alpha1"
@@ -16,15 +17,16 @@ import (
 
 // Fields whose zero value is a valid input are pointers, to detect whether the user set them.
 type configCmd struct {
-	format.Writer `hidden:""`
-	Size          string             `help:"Size of the application."`
-	Port          *int32             `help:"Port the application is listening on."`
-	Replicas      *int32             `help:"Amount of replicas of the running application."`
-	Env           *map[string]string `help:"Environment variables which are passed to the application at runtime."`
-	BasicAuth     *bool              `help:"Enable/Disable basic authentication for applications."`
-	AllowedCIDRs  []meta.IPv4CIDR    `name:"allowed-cidrs" help:"${allowed_cidrs_help}"`
-	DeployJob     deployJob          `embed:"" prefix:"deploy-job-"`
-	Labels        flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times."`
+	format.Writer  `hidden:""`
+	Size           string             `help:"Size of the application."`
+	Port           *int32             `help:"Port the application is listening on."`
+	Replicas       *int32             `help:"Amount of replicas of the running application."`
+	Env            *map[string]string `help:"Environment variables which are passed to the application at runtime."`
+	BasicAuth      *bool              `help:"Enable/Disable basic authentication for applications."`
+	AllowedCIDRs   []meta.IPv4CIDR    `name:"allowed-cidrs" help:"${allowed_cidrs_help}"`
+	RequestTimeout *time.Duration     `name:"request-timeout" help:"${request_timeout_help}"`
+	DeployJob      deployJob          `embed:"" prefix:"deploy-job-"`
+	Labels         flag.NewLabels     `name:"label" placeholder:"KEY=VALUE" help:"Label to set on the project configuration. Can be specified multiple times."`
 }
 
 func (cmd *configCmd) newCreator(
@@ -70,6 +72,7 @@ func (cmd *configCmd) newProjectConfig(namespace string) *apps.ProjectConfig {
 					EnableBasicAuth: cmd.BasicAuth,
 					DeployJob:       deployJob,
 					AllowedCIDRs:    cmd.AllowedCIDRs,
+					RequestTimeout:  requestTimeout(cmd.RequestTimeout),
 				},
 			},
 		},
